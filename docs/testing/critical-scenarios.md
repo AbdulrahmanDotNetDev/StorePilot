@@ -6,6 +6,10 @@ Implement tests alongside each feature. These are business checks, not a require
 - [ ] Units, Groups, and PaymentMethods can be read through the API.
 - [ ] No create/update/delete operation is exposed for lookup data.
 - [ ] Duplicate lookup names/codes are rejected.
+- [ ] Name is required and unique.
+- [ ] Phone is optional and unique when provided.
+- [ ] Multiple people can have a null phone.
+- [ ] Normalize names and phone formatting before persistence.
 - [ ] Referenced lookup rows cannot be deleted.
 - [ ] A person can be a customer, a supplier, or both.
 
