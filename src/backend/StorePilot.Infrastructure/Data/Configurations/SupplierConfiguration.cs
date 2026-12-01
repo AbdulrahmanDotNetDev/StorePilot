@@ -10,10 +10,7 @@ internal sealed class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
     {
         builder.ToTable("Suppliers");
 
-        builder.HasKey(supplier => supplier.Id);
-
-        builder.Property(supplier => supplier.Id)
-            .ValueGeneratedOnAdd();
+        builder.HasKey(supplier => supplier.PersonId);
 
         builder.Property(supplier => supplier.PersonId)
             .IsRequired();
@@ -25,9 +22,6 @@ internal sealed class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
         builder.Property(supplier => supplier.IsActive)
             .IsRequired()
             .HasDefaultValue(true);
-
-        builder.Property(supplier => supplier.Notes)
-            .HasMaxLength(500);
 
         builder.HasIndex(supplier => supplier.PersonId)
             .IsUnique()

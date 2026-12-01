@@ -10,10 +10,7 @@ internal sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
     {
         builder.ToTable("Customers");
 
-        builder.HasKey(customer => customer.Id);
-
-        builder.Property(customer => customer.Id)
-            .ValueGeneratedOnAdd();
+        builder.HasKey(customer => customer.PersonId);
 
         builder.Property(customer => customer.PersonId)
             .IsRequired();
@@ -25,9 +22,6 @@ internal sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.Property(customer => customer.IsActive)
             .IsRequired()
             .HasDefaultValue(true);
-
-        builder.Property(customer => customer.Notes)
-            .HasMaxLength(500);
 
         builder.HasIndex(customer => customer.PersonId)
             .IsUnique()
