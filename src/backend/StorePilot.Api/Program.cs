@@ -49,8 +49,6 @@ try
 
     builder.Services.AddScoped<IValidator<CreatePersonDto>, CreatePersonDtoValidator>();
     builder.Services.AddScoped<IValidator<UpdatePersonDto>, UpdatePersonDtoValidator>();
-    builder.Services.AddScoped<IValidator<UpdatePersonRoleDto>, UpdatePersonRoleDtoValidator>();
-    builder.Services.AddScoped<IValidator<AddPersonRoleDto>, AddPersonRoleDtoValidator>();
 
     builder.Services.AddScoped<DatabaseInitializer>();
 

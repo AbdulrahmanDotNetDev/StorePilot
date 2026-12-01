@@ -29,12 +29,10 @@ public interface IPeopleService
 
     Task<PersonDto?> AddCustomerRoleAsync(
         int personId,
-        AddPersonRoleDto dto,
         CancellationToken cancellationToken = default);
 
     Task<PersonDto?> AddSupplierRoleAsync(
         int personId,
-        AddPersonRoleDto dto,
         CancellationToken cancellationToken = default);
 
     Task<PersonDto?> UpdateCustomerRoleAsync(

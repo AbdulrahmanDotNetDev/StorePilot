@@ -16,9 +16,7 @@ public sealed class PeopleService(
     StorePilotDbContext dbContext,
     ILogger<PeopleService> logger,
     IValidator<CreatePersonDto> createPersonValidator,
-    IValidator<UpdatePersonDto> updatePersonValidator,
-    IValidator<UpdatePersonRoleDto> updatePersonRoleValidator,
-    IValidator<AddPersonRoleDto> addPersonRoleValidator)
+    IValidator<UpdatePersonDto> updatePersonValidator)
     : IPeopleService
 {
     public async Task<PagedResult<PersonDto>> GetAllAsync(
@@ -159,27 +157,19 @@ public sealed class PeopleService(
 
     public async Task<PersonDto?> AddCustomerRoleAsync(
         int personId,
-        AddPersonRoleDto dto,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(dto);
-
         var person = await GetPersonQuery(tracking: true)
             .SingleOrDefaultAsync(item => item.Id == personId, cancellationToken);
 
         if (person is null)
             throw new NotFoundException(nameof(Person), personId);
 
-        await addPersonRoleValidator.ValidateAndThrowAsync(dto, cancellationToken);
-
         if (person.Customer is not null)
             throw new ConflictException(
                 "This person already has a customer role. Update its status instead.");
 
-        person.Customer = new Customer 
-        { 
-            Notes = PersonDataNormalizer.NormalizeOptionalText(dto.Notes)
-        };
+        person.Customer = new Customer();
 
         await SaveChangesAsync(cancellationToken);
 
@@ -190,27 +180,19 @@ public sealed class PeopleService(
 
     public async Task<PersonDto?> AddSupplierRoleAsync(
         int personId,
-        AddPersonRoleDto dto,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(dto);
-
         var person = await GetPersonQuery(tracking: true)
             .SingleOrDefaultAsync(item => item.Id == personId, cancellationToken);
 
-        if(person is null)
+        if (person is null)
             throw new NotFoundException(nameof(Person), personId);
-
-        await addPersonRoleValidator.ValidateAndThrowAsync(dto, cancellationToken);
 
         if (person.Supplier is not null)
             throw new ConflictException(
                 "This person already has a supplier role. Update its status instead.");
 
-        person.Supplier = new Supplier
-        {
-            Notes = PersonDataNormalizer.NormalizeOptionalText(dto.Notes) 
-        };
+        person.Supplier = new Supplier();
 
         await SaveChangesAsync(cancellationToken);
 
@@ -232,13 +214,10 @@ public sealed class PeopleService(
         if (person is null)
             throw new NotFoundException(nameof(Person), personId);
 
-        await updatePersonRoleValidator.ValidateAndThrowAsync(dto, cancellationToken);
-
         if (person.Customer is null)
             throw new NotFoundException(nameof(Customer), personId);
 
         person.Customer.IsActive = dto.IsActive;
-        person.Customer.Notes = PersonDataNormalizer.NormalizeOptionalText(dto.Notes);
 
         await SaveChangesAsync(cancellationToken);
 
@@ -260,13 +239,10 @@ public sealed class PeopleService(
         if (person is null)
             throw new NotFoundException(nameof(Person), personId);
 
-        await updatePersonRoleValidator.ValidateAndThrowAsync(dto, cancellationToken);
-
         if (person.Supplier is null)
             throw new NotFoundException(nameof(Supplier), personId);
 
         person.Supplier.IsActive = dto.IsActive;
-        person.Supplier.Notes = PersonDataNormalizer.NormalizeOptionalText(dto.Notes);
 
         await SaveChangesAsync(cancellationToken);
 
@@ -351,16 +327,12 @@ public sealed class PeopleService(
             person.Customer is null
                 ? null
                 : new PersonRoleDto(
-                    person.Customer.Id,
                     person.Customer.IsActive,
-                    person.Customer.CreatedAtUtc,
-                    person.Customer.Notes),
+                    person.Customer.CreatedAtUtc),
             person.Supplier is null
                 ? null
                 : new PersonRoleDto(
-                    person.Supplier.Id,
                     person.Supplier.IsActive,
-                    person.Supplier.CreatedAtUtc,
-                    person.Supplier.Notes));
+                    person.Supplier.CreatedAtUtc));
     }
 }
