@@ -1,14 +1,17 @@
-﻿using StorePilot.Application.Dtos.People;
+﻿using StorePilot.Application.Common;
+using StorePilot.Application.Dtos.People;
 using StorePilot.Application.Enums;
 
 namespace StorePilot.Application.Interfaces;
 
 public interface IPeopleService
 {
-    Task<IReadOnlyList<PersonDto>> GetAllAsync(
+    Task<PagedResult<PersonDto>> GetAllAsync(
         string? search,
         PersonRoleFilter roleFilter,
         bool? isRoleActive,
+        int pageNumber = 1,
+        int pageSize = 20,
         CancellationToken cancellationToken = default);
 
     Task<PersonDto?> GetByIdAsync(
@@ -26,12 +29,12 @@ public interface IPeopleService
 
     Task<PersonDto?> AddCustomerRoleAsync(
         int personId,
-        string? notes,
+        AddPersonRoleDto dto,
         CancellationToken cancellationToken = default);
 
     Task<PersonDto?> AddSupplierRoleAsync(
         int personId,
-        string? notes,
+        AddPersonRoleDto dto,
         CancellationToken cancellationToken = default);
 
     Task<PersonDto?> UpdateCustomerRoleAsync(

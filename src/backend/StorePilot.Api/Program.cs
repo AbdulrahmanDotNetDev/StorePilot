@@ -1,6 +1,9 @@
+using FluentValidation;
 using Serilog;
 using StorePilot.Api.ExceptionHandling;
+using StorePilot.Application.Dtos.People;
 using StorePilot.Application.Interfaces;
+using StorePilot.Application.Validators.People;
 using StorePilot.Infrastructure;
 using StorePilot.Infrastructure.Data;
 using StorePilot.Infrastructure.Settings;
@@ -43,6 +46,11 @@ try
 
     builder.Services.AddInfrastructure(
         appDataPaths.DatabasePath);
+
+    builder.Services.AddScoped<IValidator<CreatePersonDto>, CreatePersonDtoValidator>();
+    builder.Services.AddScoped<IValidator<UpdatePersonDto>, UpdatePersonDtoValidator>();
+    builder.Services.AddScoped<IValidator<UpdatePersonRoleDto>, UpdatePersonRoleDtoValidator>();
+    builder.Services.AddScoped<IValidator<AddPersonRoleDto>, AddPersonRoleDtoValidator>();
 
     builder.Services.AddScoped<DatabaseInitializer>();
 

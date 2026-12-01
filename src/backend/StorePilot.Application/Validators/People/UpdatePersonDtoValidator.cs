@@ -1,7 +1,6 @@
 ﻿using FluentValidation;
 using StorePilot.Application.Common;
 using StorePilot.Application.Dtos.People;
-using System.Net;
 
 namespace StorePilot.Application.Validators.People;
 
@@ -25,11 +24,15 @@ public sealed class UpdatePersonDtoValidator : AbstractValidator<UpdatePersonDto
             .WithMessage("Phone cannot exceed 20 characters.");
 
         RuleFor(dto => dto.Address)
-            .MaximumLength(250)
+            .Must(value =>
+                PersonDataNormalizer.NormalizeOptionalText(value) is not
+                { Length: > 250 })
             .WithMessage("Address cannot exceed 250 characters.");
 
         RuleFor(dto => dto.Notes)
-            .MaximumLength(500)
+            .Must(value =>
+                PersonDataNormalizer.NormalizeOptionalText(value) is not
+                { Length: > 500 })
             .WithMessage("Notes cannot exceed 500 characters.");
     }
 }
