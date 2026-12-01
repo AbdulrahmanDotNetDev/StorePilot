@@ -33,9 +33,7 @@ public sealed class PeopleServiceTests : IDisposable
             _dbContext,
             NullLogger<PeopleService>.Instance,
             new CreatePersonDtoValidator(),
-            new UpdatePersonDtoValidator(),
-            new UpdatePersonRoleDtoValidator(),
-            new AddPersonRoleDtoValidator());
+            new UpdatePersonDtoValidator());
     }
 
     [Fact]
@@ -105,8 +103,8 @@ public sealed class PeopleServiceTests : IDisposable
         var person = await CreatePersonAsync("أحمد محمد");
 
         // Act
-        var customer = await _sut.AddCustomerRoleAsync(person.Id, new AddPersonRoleDto(null));
-        var supplier = await _sut.AddSupplierRoleAsync(person.Id, new AddPersonRoleDto(null));
+        var customer = await _sut.AddCustomerRoleAsync(person.Id);
+        var supplier = await _sut.AddSupplierRoleAsync(person.Id);
 
         // Assert
         Assert.NotNull(customer);
@@ -125,11 +123,11 @@ public sealed class PeopleServiceTests : IDisposable
         // Arrange
         var person = await CreatePersonAsync("أحمد محمد");
 
-        await _sut.AddCustomerRoleAsync(person.Id, new AddPersonRoleDto(null));
+        await _sut.AddCustomerRoleAsync(person.Id);
 
         // Act & Assert
         await Assert.ThrowsAsync<ConflictException>(
-            () => _sut.AddCustomerRoleAsync(person.Id, new AddPersonRoleDto(null)));
+            () => _sut.AddCustomerRoleAsync(person.Id));
     }
 
     [Fact]
@@ -138,13 +136,11 @@ public sealed class PeopleServiceTests : IDisposable
         // Arrange
         var person = await CreatePersonAsync("أحمد محمد");
 
-        await _sut.AddCustomerRoleAsync(person.Id, new AddPersonRoleDto(null));
-        await _sut.AddSupplierRoleAsync(person.Id, new AddPersonRoleDto(null));
+        await _sut.AddCustomerRoleAsync(person.Id);
+        await _sut.AddSupplierRoleAsync(person.Id);
 
         // Act
-        var result = await _sut.UpdateCustomerRoleAsync(
-            person.Id,
-            new UpdatePersonRoleDto(false, "عميل غير نشط"));
+        var result = await _sut.UpdateCustomerRoleAsync(person.Id, new UpdatePersonRoleDto(false));
 
         // Assert
         Assert.NotNull(result);
@@ -152,7 +148,6 @@ public sealed class PeopleServiceTests : IDisposable
         Assert.NotNull(result.Supplier);
 
         Assert.False(result.Customer.IsActive);
-        Assert.Equal("عميل غير نشط", result.Customer.Notes);
         Assert.True(result.Supplier.IsActive);
     }
 
@@ -161,14 +156,12 @@ public sealed class PeopleServiceTests : IDisposable
     {
         // Arrange
         var activeCustomer = await CreatePersonAsync("عميل نشط");
-        await _sut.AddCustomerRoleAsync(activeCustomer.Id, new AddPersonRoleDto(null));
+        await _sut.AddCustomerRoleAsync(activeCustomer.Id);
 
         var inactiveSupplier = await CreatePersonAsync("مورد غير نشط");
-        await _sut.AddSupplierRoleAsync(inactiveSupplier.Id, new AddPersonRoleDto(null));
+        await _sut.AddSupplierRoleAsync(inactiveSupplier.Id);
 
-        await _sut.UpdateSupplierRoleAsync(
-            inactiveSupplier.Id,
-            new UpdatePersonRoleDto(false, null));
+        await _sut.UpdateSupplierRoleAsync(inactiveSupplier.Id, new UpdatePersonRoleDto(false));
 
         await CreatePersonAsync("شخص بلا أدوار");
 
@@ -188,7 +181,7 @@ public sealed class PeopleServiceTests : IDisposable
     {
         // Arrange
         var customer = await CreatePersonAsync("عميل");
-        await _sut.AddCustomerRoleAsync(customer.Id, new AddPersonRoleDto(null));
+        await _sut.AddCustomerRoleAsync(customer.Id);
 
         await CreatePersonAsync("شخص بلا أدوار");
 

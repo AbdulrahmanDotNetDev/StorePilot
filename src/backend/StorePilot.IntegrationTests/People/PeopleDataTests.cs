@@ -116,14 +116,8 @@ public sealed class PeopleDataTests : IDisposable
         var person = new Person
         {
             Name = "أحمد محمد",
-            Customer = new Customer
-            {
-                Notes = "ملاحظات العميل"
-            },
-            Supplier = new Supplier
-            {
-                Notes = "ملاحظات المورد"
-            }
+            Customer = new Customer(),
+            Supplier = new Supplier(),
         };
 
         _dbContext.People.Add(person);
@@ -145,14 +139,6 @@ public sealed class PeopleDataTests : IDisposable
 
         Assert.True(savedPerson.Customer.IsActive);
         Assert.True(savedPerson.Supplier.IsActive);
-
-        Assert.Equal(
-            "ملاحظات العميل",
-            savedPerson.Customer.Notes);
-
-        Assert.Equal(
-            "ملاحظات المورد",
-            savedPerson.Supplier.Notes);
 
         Assert.NotEqual(
             default,
