@@ -6,6 +6,7 @@ using StorePilot.Application.Interfaces;
 using StorePilot.Application.Validators.People;
 using StorePilot.Infrastructure;
 using StorePilot.Infrastructure.Data;
+using StorePilot.Infrastructure.Services;
 using StorePilot.Infrastructure.Settings;
 using StorePilot.Infrastructure.Storage;
 
@@ -47,10 +48,12 @@ try
     builder.Services.AddInfrastructure(
         appDataPaths.DatabasePath);
 
+    builder.Services.AddScoped<DatabaseInitializer>();
+
     builder.Services.AddScoped<IValidator<CreatePersonDto>, CreatePersonDtoValidator>();
     builder.Services.AddScoped<IValidator<UpdatePersonDto>, UpdatePersonDtoValidator>();
 
-    builder.Services.AddScoped<DatabaseInitializer>();
+    builder.Services.AddScoped<IPeopleService, PeopleService>();
 
     var app = builder.Build();
 

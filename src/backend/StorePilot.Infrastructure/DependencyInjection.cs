@@ -20,8 +20,6 @@ public static class DependencyInjection
             options.UseSqlite(connectionString);
         });
 
-        services.AddScoped<IPeopleService, PeopleService>();
-
         return services;
     }
 }
