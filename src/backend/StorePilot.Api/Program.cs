@@ -60,9 +60,12 @@ try
         "StorePilot application data directory: {RootPath}",
         appDataPaths.RootPath);
 
-    await using (var scope = app.Services.CreateAsyncScope())
+    if (!app.Environment.IsEnvironment("Testing"))
     {
-        var initializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializer>();
+        await using var scope = app.Services.CreateAsyncScope();
+
+        var initializer = scope.ServiceProvider
+            .GetRequiredService<DatabaseInitializer>();
 
         await initializer.InitializeAsync();
     }
@@ -91,3 +94,5 @@ finally
 {
     await Log.CloseAndFlushAsync();
 }
+
+public partial class Program;
