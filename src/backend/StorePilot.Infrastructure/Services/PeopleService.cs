@@ -19,7 +19,7 @@ public sealed class PeopleService(
     IValidator<UpdatePersonDto> updatePersonValidator)
     : IPeopleService
 {
-    public async Task<PagedResult<PersonDto>> GetAllAsync(
+    public async Task<PagedResult<PersonListItemDto>> GetAllAsync(
         string? search,
         PersonRoleFilter roleFilter,
         bool? isRoleActive,
@@ -73,35 +73,57 @@ public sealed class PeopleService(
             throw new BusinessRuleException(
                 "Page number must be greater than zero.");
 
-        if (pageSize is < 1)
+        if (pageSize is < 1 or > 200)
             throw new BusinessRuleException(
-                "Page size must be between 1 and 100.");
+                "Page size must be between 1 and 200.");
 
         var totalCount = await query.CountAsync(cancellationToken);
 
-        var people = await query
+        var skip = (long)(pageNumber - 1) * pageSize;
+
+        if (skip >= totalCount)
+        {
+            return new PagedResult<PersonListItemDto>(
+                [],
+                pageNumber,
+                pageSize,
+                totalCount);
+        }
+
+        var items = await query
             .OrderByDescending(person => person.Id)
-            .Skip((pageNumber - 1) * pageSize)
+            .Skip((int)skip)
             .Take(pageSize)
+            .Select(person => new PersonListItemDto(
+                person.Id,
+                person.Name,
+                person.Phone,
+                person.Customer == null
+                    ? null
+                    : new PersonRoleSummaryDto(person.Customer.IsActive),
+                person.Supplier == null
+                    ? null
+                    : new PersonRoleSummaryDto(person.Supplier.IsActive)))
             .ToListAsync(cancellationToken);
 
-        var items = people.Select(ToDto).ToList();
-
-        return new PagedResult<PersonDto>(
+        return new PagedResult<PersonListItemDto>(
             items,
             pageNumber,
             pageSize,
             totalCount);
     }
 
-    public async Task<PersonDto?> GetByIdAsync(
+    public async Task<PersonDto> GetByIdAsync(
         int id,
         CancellationToken cancellationToken = default)
     {
         var person = await GetPersonQuery(tracking: false)
             .SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
 
-        return person is null ? null : ToDto(person);
+        if (person is null)
+            throw new NotFoundException(nameof(Person), id);
+
+        return ToDto(person);
     }
 
     public async Task<PersonDto> CreateAsync(CreatePersonDto dto, 
@@ -119,6 +141,12 @@ public sealed class PeopleService(
             Notes = PersonDataNormalizer.NormalizeOptionalText(dto.Notes)
         };
 
+        if (dto.IsCustomer)
+            person.Customer = new Customer();
+
+        if (dto.IsSupplier)
+            person.Supplier = new Supplier();
+
         dbContext.People.Add(person);
 
         await SaveChangesAsync(cancellationToken);
@@ -128,7 +156,7 @@ public sealed class PeopleService(
         return ToDto(person);
     }
 
-    public async Task<PersonDto?> UpdateAsync(
+    public async Task<PersonDto> UpdateAsync(
         int id,
         UpdatePersonDto dto,
         CancellationToken cancellationToken = default)
@@ -155,55 +183,9 @@ public sealed class PeopleService(
         return ToDto(person);
     }
 
-    public async Task<PersonDto?> AddCustomerRoleAsync(
+    public async Task<PersonDto> SetRolesAsync(
         int personId,
-        CancellationToken cancellationToken = default)
-    {
-        var person = await GetPersonQuery(tracking: true)
-            .SingleOrDefaultAsync(item => item.Id == personId, cancellationToken);
-
-        if (person is null)
-            throw new NotFoundException(nameof(Person), personId);
-
-        if (person.Customer is not null)
-            throw new ConflictException(
-                "This person already has a customer role. Update its status instead.");
-
-        person.Customer = new Customer();
-
-        await SaveChangesAsync(cancellationToken);
-
-        logger.LogInformation("Added customer role to person with ID {PersonId}.", person.Id);
-
-        return ToDto(person);
-    }
-
-    public async Task<PersonDto?> AddSupplierRoleAsync(
-        int personId,
-        CancellationToken cancellationToken = default)
-    {
-        var person = await GetPersonQuery(tracking: true)
-            .SingleOrDefaultAsync(item => item.Id == personId, cancellationToken);
-
-        if (person is null)
-            throw new NotFoundException(nameof(Person), personId);
-
-        if (person.Supplier is not null)
-            throw new ConflictException(
-                "This person already has a supplier role. Update its status instead.");
-
-        person.Supplier = new Supplier();
-
-        await SaveChangesAsync(cancellationToken);
-
-        logger.LogInformation("Added supplier role to person with ID {PersonId}.", person.Id);
-
-        return ToDto(person);
-    }
-
-    public async Task<PersonDto?> UpdateCustomerRoleAsync(
-        int personId,
-        UpdatePersonRoleDto dto,
+        SetPersonRolesDto dto,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(dto);
@@ -214,40 +196,25 @@ public sealed class PeopleService(
         if (person is null)
             throw new NotFoundException(nameof(Person), personId);
 
-        if (person.Customer is null)
-            throw new NotFoundException(nameof(Customer), personId);
+        if (dto.IsCustomer)
+        {
+            person.Customer ??= new Customer();
+            person.Customer.IsActive = true;
+        }
+        else if (person.Customer is not null)
+            person.Customer.IsActive = false;
 
-        person.Customer.IsActive = dto.IsActive;
-
-        await SaveChangesAsync(cancellationToken);
-
-        logger.LogInformation("Updated customer role for person with ID {PersonId}.", person.Id);
-
-        return ToDto(person);
-    }
-
-    public async Task<PersonDto?> UpdateSupplierRoleAsync(
-        int personId,
-        UpdatePersonRoleDto dto,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(dto);
-
-        var person = await GetPersonQuery(tracking: true)
-            .SingleOrDefaultAsync(item => item.Id == personId, cancellationToken);
-
-        if (person is null)
-            throw new NotFoundException(nameof(Person), personId);
-
-        if (person.Supplier is null)
-            throw new NotFoundException(nameof(Supplier), personId);
-
-        person.Supplier.IsActive = dto.IsActive;
+        if (dto.IsSupplier)
+        {
+            person.Supplier ??= new Supplier();
+            person.Supplier.IsActive = true;
+        }
+        else if (person.Supplier is not null)
+            person.Supplier.IsActive = false;
 
         await SaveChangesAsync(cancellationToken);
 
-        logger.LogInformation("Updated supplier role for person with ID {PersonId}.",
-            person.Id);
+        logger.LogInformation("Updated roles for person with ID {PersonId}.", person.Id);
 
         return ToDto(person);
     }
