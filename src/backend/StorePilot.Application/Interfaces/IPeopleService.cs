@@ -6,7 +6,7 @@ namespace StorePilot.Application.Interfaces;
 
 public interface IPeopleService
 {
-    Task<PagedResult<PersonDto>> GetAllAsync(
+    Task<PagedResult<PersonListItemDto>> GetAllAsync(
         string? search,
         PersonRoleFilter roleFilter,
         bool? isRoleActive,
@@ -14,7 +14,7 @@ public interface IPeopleService
         int pageSize = 20,
         CancellationToken cancellationToken = default);
 
-    Task<PersonDto?> GetByIdAsync(
+    Task<PersonDto> GetByIdAsync(
         int id,
         CancellationToken cancellationToken = default);
 
@@ -22,26 +22,13 @@ public interface IPeopleService
         CreatePersonDto dto,
         CancellationToken cancellationToken = default);
 
-    Task<PersonDto?> UpdateAsync(
+    Task<PersonDto> UpdateAsync(
         int id,
         UpdatePersonDto dto,
         CancellationToken cancellationToken = default);
 
-    Task<PersonDto?> AddCustomerRoleAsync(
+    Task<PersonDto> SetRolesAsync(
         int personId,
-        CancellationToken cancellationToken = default);
-
-    Task<PersonDto?> AddSupplierRoleAsync(
-        int personId,
-        CancellationToken cancellationToken = default);
-
-    Task<PersonDto?> UpdateCustomerRoleAsync(
-        int personId,
-        UpdatePersonRoleDto dto,
-        CancellationToken cancellationToken = default);
-
-    Task<PersonDto?> UpdateSupplierRoleAsync(
-        int personId,
-        UpdatePersonRoleDto dto,
+        SetPersonRolesDto dto,
         CancellationToken cancellationToken = default);
 }
