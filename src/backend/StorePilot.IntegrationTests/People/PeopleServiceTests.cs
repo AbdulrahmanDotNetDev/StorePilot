@@ -9,7 +9,7 @@ using StorePilot.Application.Validators.People;
 using StorePilot.Infrastructure.Data;
 using StorePilot.Infrastructure.Services;
 
-namespace StorePilot.UnitTests.People;
+namespace StorePilot.IntegrationTests.People;
 
 public sealed class PeopleServiceTests : IDisposable
 {
@@ -80,6 +80,36 @@ public sealed class PeopleServiceTests : IDisposable
         // Act & Assert
         await Assert.ThrowsAsync<ConflictException>(
             () => CreatePersonAsync("محمد أحمد", "01000000000"));
+    }
+
+    [Fact]
+    public async Task CreateAsync_WhenNameIsMissing_ThrowsValidationException()
+    {
+        // Arrange
+        var dto = new CreatePersonDto(
+            "   ",
+            null,
+            null,
+            null);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ValidationException>(
+            () => _sut.CreateAsync(dto));
+    }
+
+    [Fact]
+    public async Task CreateAsync_WhenNotesExceedLimit_ThrowsValidationException()
+    {
+        // Arrange
+        var dto = new CreatePersonDto(
+            "أحمد محمد",
+            null,
+            null,
+            new string('A', 501));
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ValidationException>(
+            () => _sut.CreateAsync(dto));
     }
 
     [Fact]
@@ -174,34 +204,111 @@ public sealed class PeopleServiceTests : IDisposable
         Assert.Equal(person.Id, match.Id);
     }
 
-    [Fact]
-    public async Task CreateAsync_WhenNameIsMissing_ThrowsValidationException()
+    [Theory]
+    [InlineData(0, 20)]
+    [InlineData(-1, 20)]
+    [InlineData(1, 0)]
+    [InlineData(1, -1)]
+    [InlineData(1, 201)]
+    public async Task GetAllAsync_WhenPaginationIsInvalid_ThrowsBusinessRuleException(
+        int pageNumber,
+        int pageSize)
     {
-        // Arrange
-        var dto = new CreatePersonDto(
-            "   ",
-            null,
-            null,
-            null);
-
-        // Act & Assert
-        await Assert.ThrowsAsync<ValidationException>(
-            () => _sut.CreateAsync(dto));
+        await Assert.ThrowsAsync<BusinessRuleException>(
+            () => _sut.GetAllAsync(
+                null,
+                PersonRoleFilter.All,
+                null,
+                pageNumber,
+                pageSize));
     }
 
     [Fact]
-    public async Task CreateAsync_WhenNotesExceedLimit_ThrowsValidationException()
+    public async Task GetAllAsync_WhenPageIsBeyondLastPage_ReturnsEmptyItemsAndTotalCount()
     {
-        // Arrange
-        var dto = new CreatePersonDto(
-            "أحمد محمد",
-            null,
-            null,
-            new string('A', 501));
+        await CreatePersonAsync("الشخص الأول");
+        await CreatePersonAsync("الشخص الثاني");
 
-        // Act & Assert
-        await Assert.ThrowsAsync<ValidationException>(
-            () => _sut.CreateAsync(dto));
+        var result = await _sut.GetAllAsync(
+            null,
+            PersonRoleFilter.All,
+            null,
+            pageNumber: 50,
+            pageSize: 1);
+
+        Assert.Empty(result.Items);
+        Assert.Equal(2, result.TotalCount);
+        Assert.Equal(50, result.PageNumber);
+        Assert.Equal(1, result.PageSize);
+    }
+
+    [Fact]
+    public async Task GetAllAsync_WhenPageSizeIsValid_ReturnsDifferentPagesInDescendingIdOrder()
+    {
+        var first = await CreatePersonAsync("الأول");
+        var second = await CreatePersonAsync("الثاني");
+        var third = await CreatePersonAsync("الثالث");
+
+        var pageOne = await _sut.GetAllAsync(
+            null, PersonRoleFilter.All, null, pageNumber: 1, pageSize: 2);
+
+        var pageTwo = await _sut.GetAllAsync(
+            null, PersonRoleFilter.All, null, pageNumber: 2, pageSize: 2);
+
+        Assert.Equal(3, pageOne.TotalCount);
+        Assert.Equal(2, pageOne.Items.Count);
+        Assert.Equal(1, pageTwo?.Items.Count);
+
+        Assert.Equal(
+            new[] { third.Id, second.Id },
+            pageOne.Items.Select(item => item.Id));
+
+        Assert.Equal(first.Id, Assert.Single(pageTwo?.Items ?? new List<PersonListItemDto>()).Id);
+    }
+
+    [Fact]
+    public async Task SetRolesAsync_WhenRoleIsDeactivatedAndReactivated_PreservesCreatedAt()
+    {
+        var person = await CreatePersonAsync("أحمد محمد");
+
+        var withCustomer = await _sut.SetRolesAsync(
+            person.Id,
+            new SetPersonRolesDto(true, false));
+
+        var originalCreatedAt = Assert.IsType<PersonRoleDto>(withCustomer.Customer).CreatedAtUtc;
+
+        await _sut.SetRolesAsync(
+            person.Id,
+            new SetPersonRolesDto(false, false));
+
+        var reactivated = await _sut.SetRolesAsync(
+            person.Id,
+            new SetPersonRolesDto(true, false));
+
+        Assert.NotNull(reactivated.Customer);
+        Assert.True(reactivated.Customer.IsActive);
+        Assert.Equal(originalCreatedAt, reactivated.Customer.CreatedAtUtc);
+        Assert.Null(reactivated.Supplier);
+    }
+
+    [Fact]
+    public async Task SetRolesAsync_WhenCalledRepeatedlyWithSameRoles_DoesNotCreateDuplicateRoles()
+    {
+        var person = await CreatePersonAsync("أحمد محمد");
+        var dto = new SetPersonRolesDto(true, true);
+
+        await _sut.SetRolesAsync(person.Id, dto);
+        await _sut.SetRolesAsync(person.Id, dto);
+
+        var result = await _sut.GetByIdAsync(person.Id);
+
+        Assert.NotNull(result.Customer);
+        Assert.NotNull(result.Supplier);
+        Assert.True(result.Customer.IsActive);
+        Assert.True(result.Supplier.IsActive);
+
+        Assert.Equal(1, await _dbContext.Customers.CountAsync());
+        Assert.Equal(1, await _dbContext.Suppliers.CountAsync());
     }
 
     private Task<PersonDto> CreatePersonAsync(
