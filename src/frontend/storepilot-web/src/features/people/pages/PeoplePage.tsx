@@ -23,9 +23,10 @@ import { usePeople } from '../hooks/usePeople'
 import type { PersonRoleFilter } from '../types/people'
 
 import '../styles/people.css'
+import '../styles/person-form.css'
 
 interface PeoplePageProps {
-  initialRoleFilter: PersonRoleFilter
+  initialRoleFilter?: PersonRoleFilter
 }
 
 type RoleStatusFilter = 'All' | 'Active' | 'Inactive'
@@ -45,7 +46,9 @@ function getRoleLabel(
   )
 }
 
-function PeoplePage({ initialRoleFilter }: PeoplePageProps) {
+function PeoplePage({
+  initialRoleFilter = 'All',
+}: PeoplePageProps) {
   const [roleFilter, setRoleFilter] =
     useState<PersonRoleFilter>(initialRoleFilter)
 
@@ -136,17 +139,23 @@ function PeoplePage({ initialRoleFilter }: PeoplePageProps) {
 
         await createPerson(request)
       } else {
+        const rolesChanged =
+            values.isCustomer !== (editingPerson.customer?.isActive ?? false) ||
+            values.isSupplier !== (editingPerson.supplier?.isActive ?? false)
+
         await updatePerson(editingPerson.id, {
-          name: values.name,
-          phone: values.phone || null,
-          address: values.address || null,
-          notes: values.notes || null,
+            name: values.name,
+            phone: values.phone || null,
+            address: values.address || null,
+            notes: values.notes || null,
         })
 
-        await setPersonRoles(editingPerson.id, {
-          isCustomer: values.isCustomer,
-          isSupplier: values.isSupplier,
-        })
+        if (rolesChanged) {
+            await setPersonRoles(editingPerson.id, {
+                isCustomer: values.isCustomer,
+                isSupplier: values.isSupplier,
+            })
+        }
       }
 
       setIsFormOpen(false)
@@ -164,7 +173,7 @@ function PeoplePage({ initialRoleFilter }: PeoplePageProps) {
   return (
     <AppLayout
       title={pageTitle}
-      description="عرض وإدارة بيانات العملاء والموردين."
+      description="عرض وإدارة بيانات الأشخاص العملاء والموردين."
     >
       <section className="people">
         <div className="people__page-actions">

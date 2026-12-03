@@ -30,15 +30,9 @@ function AppSidebar() {
         />
 
         <SidebarItem
-          label="العملاء"
+          label="الأشخاص"
           icon="👥"
-          to="/customers"
-        />
-
-        <SidebarItem
-          label="الموردون"
-          icon="🏢"
-          to="/suppliers"
+          to="/people"
         />
 
         <SidebarItem

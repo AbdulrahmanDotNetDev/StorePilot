@@ -32,23 +32,8 @@ function AppRoutes() {
       />
 
       <Route
-        path="/customers"
-        element={
-          <PeoplePage
-            key="customers"
-            initialRoleFilter="Customers"
-          />
-        }
-      />
-
-      <Route
-        path="/suppliers"
-        element={
-          <PeoplePage
-            key="suppliers"
-            initialRoleFilter="Suppliers"
-          />
-        }
+        path="/people"
+        element={<PeoplePage />}
       />
 
       <Route
