@@ -6,6 +6,7 @@ import {
 
 import DashboardPage from './features/dashboard/pages/DashboardPage'
 import SectionPlaceholderPage from './features/layout/pages/SectionPlaceholderPage'
+import PeoplePage from './features/people/pages/PeoplePage'
 
 function AppRoutes() {
   return (
@@ -33,9 +34,9 @@ function AppRoutes() {
       <Route
         path="/customers"
         element={
-          <SectionPlaceholderPage
-            title="العملاء"
-            description="إدارة بيانات العملاء."
+          <PeoplePage
+            key="customers"
+            initialRoleFilter="Customers"
           />
         }
       />
@@ -43,9 +44,9 @@ function AppRoutes() {
       <Route
         path="/suppliers"
         element={
-          <SectionPlaceholderPage
-            title="الموردون"
-            description="إدارة بيانات الموردين."
+          <PeoplePage
+            key="suppliers"
+            initialRoleFilter="Suppliers"
           />
         }
       />
