@@ -1,6 +1,22 @@
 import { useState } from 'react'
 import type { SyntheticEvent } from 'react'
 
+import {
+  createPerson,
+  getPerson,
+  setPersonRoles,
+  updatePerson,
+} from '../api/peopleApi'
+
+import PersonForm from '../components/PersonForm'
+
+import type {
+  Person,
+  CreatePersonRequest,
+} from '../types/people'
+
+import type { PersonFormValues } from '../components/PersonForm'
+
 import AppLayout from '../../layout/AppLayout'
 import { usePeople } from '../hooks/usePeople'
 
@@ -40,6 +56,12 @@ function PeoplePage({ initialRoleFilter }: PeoplePageProps) {
   const [search, setSearch] = useState('')
   const [pageNumber, setPageNumber] = useState(1)
 
+  const [editingPerson, setEditingPerson] = useState<Person | null>(null)
+  const [isFormOpen, setIsFormOpen] = useState(false)
+  const [isLoadingPerson, setIsLoadingPerson] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
+
   const people = usePeople({
     search: search || undefined,
     roleFilter,
@@ -75,12 +97,125 @@ function PeoplePage({ initialRoleFilter }: PeoplePageProps) {
     setPageNumber(1)
   }
 
+  function openCreateForm() {
+    setEditingPerson(null)
+    setFormError(null)
+    setIsFormOpen(true)
+  }
+
+  async function openEditForm(id: number) {
+    setFormError(null)
+    setIsFormOpen(false)
+    setIsLoadingPerson(true)
+
+    try {
+      const person = await getPerson(id)
+      setEditingPerson(person)
+      setIsFormOpen(true)
+    } catch (error) {
+      setFormError(
+        error instanceof Error ? error.message : 'حدث خطأ غير متوقع.',
+      )
+    } finally {
+      setIsLoadingPerson(false)
+    }
+  }
+
+  async function handlePersonSubmit(values: PersonFormValues) {
+    setIsSaving(true)
+    setFormError(null)
+
+    try {
+      if (!editingPerson) {
+        const request: CreatePersonRequest = {
+          ...values,
+          phone: values.phone || null,
+          address: values.address || null,
+          notes: values.notes || null,
+        }
+
+        await createPerson(request)
+      } else {
+        await updatePerson(editingPerson.id, {
+          name: values.name,
+          phone: values.phone || null,
+          address: values.address || null,
+          notes: values.notes || null,
+        })
+
+        await setPersonRoles(editingPerson.id, {
+          isCustomer: values.isCustomer,
+          isSupplier: values.isSupplier,
+        })
+      }
+
+      setIsFormOpen(false)
+      setEditingPerson(null)
+      people.retry()
+    } catch (error) {
+      setFormError(
+        error instanceof Error ? error.message : 'حدث خطأ أثناء الحفظ.',
+      )
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
   return (
     <AppLayout
       title={pageTitle}
       description="عرض وإدارة بيانات العملاء والموردين."
     >
       <section className="people">
+        <div className="people__page-actions">
+            <button type="button" onClick={openCreateForm}>
+                إضافة شخص
+            </button>
+        </div>
+
+        {isLoadingPerson && (
+            <p role="status">جاري تحميل بيانات الشخص...</p>
+        )}
+
+        {formError && !isFormOpen && (
+            <p className="people__message people__message--error" role="alert">
+                {formError}
+            </p>
+        )}
+
+        {isFormOpen && (
+            <section className="people__form-section">
+                <h2>{editingPerson ? 'تعديل بيانات الشخص' : 'إضافة شخص جديد'}</h2>
+
+                <PersonForm
+                    key={editingPerson?.id ?? 'new-person'}
+                    initialValues={
+                        editingPerson
+                        ? {
+                            name: editingPerson.name,
+                            phone: editingPerson.phone ?? '',
+                            address: editingPerson.address ?? '',
+                            notes: editingPerson.notes ?? '',
+                            isCustomer: editingPerson.customer?.isActive ?? false,
+                            isSupplier: editingPerson.supplier?.isActive ?? false,
+                          }
+                        : {
+                            name: '',
+                            phone: '',
+                            address: '',
+                            notes: '',
+                            isCustomer: initialRoleFilter === 'Customers',
+                            isSupplier: initialRoleFilter === 'Suppliers',
+                          }
+                    }
+                    submitLabel={editingPerson ? 'حفظ التعديلات' : 'إضافة'}
+                    isSubmitting={isSaving}
+                    error={formError}
+                    onSubmit={handlePersonSubmit}
+                    onCancel={() => setIsFormOpen(false)}
+                />
+            </section>
+        )}
         <div className="people__toolbar">
           <form
             className="people__search"
@@ -168,6 +303,7 @@ function PeoplePage({ initialRoleFilter }: PeoplePageProps) {
                       <th>رقم الهاتف</th>
                       <th>دور العميل</th>
                       <th>دور المورد</th>
+                      <th>الإجراءات</th>
                     </tr>
                   </thead>
 
@@ -191,6 +327,14 @@ function PeoplePage({ initialRoleFilter }: PeoplePageProps) {
                                 person.supplier.isActive,
                               )
                             : '—'}
+                        </td>
+                        <td>
+                            <button
+                                type="button"
+                                onClick={() => openEditForm(person.id)}
+                            >
+                                تعديل
+                            </button>
                         </td>
                       </tr>
                     ))}
