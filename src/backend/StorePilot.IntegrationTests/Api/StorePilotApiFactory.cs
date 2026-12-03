@@ -39,14 +39,10 @@ public sealed class StorePilotApiFactory : WebApplicationFactory<Program>
                         serviceProvider.GetRequiredService<SqliteConnection>());
                 });
 
-            var paths = new AppDataPaths(
-                _testRootPath,
-                Path.Combine(_testRootPath, "Backups"));
+            var paths = new AppDataPaths(_testRootPath, Path.Combine(_testRootPath, "Backups"));
 
-            services.RemoveAll<AppDataPaths>();
             services.AddSingleton(paths);
 
-            services.RemoveAll<IStoreSettingsService>();
             services.AddSingleton<IStoreSettingsService, JsonStoreSettingsService>();
         });
     }
