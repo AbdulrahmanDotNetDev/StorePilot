@@ -36,7 +36,10 @@ The order is intentional: Units and Groups are the next feature, followed by Peo
 - People stores shared name and optional contact details.
 - Customers and Suppliers identify the person's role.
 - A person may be both a customer and supplier.
-- Do not require unique names or phone numbers unless the actual shop workflow proves that necessary.
+- Name is required and unique.
+- Phone is optional and unique when provided.
+- Multiple people can have a null phone.
+- Normalize names and phone formatting before persistence.
 
 ### Sales and customer accounts
 - Anonymous sales are fully paid and have no customer account.

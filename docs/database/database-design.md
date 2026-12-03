@@ -9,7 +9,7 @@ This is an implementation guide, not a requirement to create every table in one 
 | Units | Id, Name | Seeded, read-only, unique Name |
 | Groups | Id, Name | Seeded, read-only, unique Name |
 | PaymentMethods | Id, Code, Name, AffectsCashDrawer | Seeded, read-only; only methods used by the shop |
-| People | Id, Name, Phone?, Address? | Shared identity; name required; no assumed unique phone/name |
+| People | Id, Name, Phone?, Address? | Shared identity; required unique Name; optional unique Phone; optional Address |
 | Customers | Id, PersonId | PersonId unique within Customers |
 | Suppliers | Id, PersonId | PersonId unique within Suppliers |
 

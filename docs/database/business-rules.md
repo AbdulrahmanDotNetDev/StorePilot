@@ -4,7 +4,11 @@
 
 - Units, Groups, and PaymentMethods are seeded/read-only lookup data. No CRUD endpoints or management screens.
 - A referenced lookup record cannot be deleted.
-- People stores a required name and optional phone/address. Do not make name or phone unique by default.
+- People stores a required name and optional phone/address.
+- Name is required and unique.
+- Phone is optional and unique when provided.
+- Multiple people can have a null phone.
+- Normalize names and phone formatting before persistence.
 - Customers and Suppliers are role records linked to People. A person may have both roles.
 
 ## 2. Sales

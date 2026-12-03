@@ -17,6 +17,71 @@ namespace StorePilot.Infrastructure.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
 
+            modelBuilder.Entity("StorePilot.Domain.Entities.Customer", b =>
+                {
+                    b.Property<int>("PersonId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(true);
+
+                    b.HasKey("PersonId");
+
+                    b.HasIndex("PersonId")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_Customers_PersonId");
+
+                    b.ToTable("Customers", (string)null);
+                });
+
+            modelBuilder.Entity("StorePilot.Domain.Entities.Person", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(250)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_People_Name");
+
+                    b.HasIndex("Phone")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_People_Phone");
+
+                    b.ToTable("People", (string)null);
+                });
+
             modelBuilder.Entity("StorePilot.Domain.Entities.Product", b =>
                 {
                     b.Property<int>("Id")
@@ -113,6 +178,30 @@ namespace StorePilot.Infrastructure.Data.Migrations
                     b.ToTable("Groups", (string)null);
                 });
 
+            modelBuilder.Entity("StorePilot.Domain.Entities.Supplier", b =>
+                {
+                    b.Property<int>("PersonId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(true);
+
+                    b.HasKey("PersonId");
+
+                    b.HasIndex("PersonId")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_Suppliers_PersonId");
+
+                    b.ToTable("Suppliers", (string)null);
+                });
+
             modelBuilder.Entity("StorePilot.Domain.Entities.Unit", b =>
                 {
                     b.Property<int>("Id")
@@ -133,6 +222,17 @@ namespace StorePilot.Infrastructure.Data.Migrations
                     b.ToTable("Units", (string)null);
                 });
 
+            modelBuilder.Entity("StorePilot.Domain.Entities.Customer", b =>
+                {
+                    b.HasOne("StorePilot.Domain.Entities.Person", "Person")
+                        .WithOne("Customer")
+                        .HasForeignKey("StorePilot.Domain.Entities.Customer", "PersonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Person");
+                });
+
             modelBuilder.Entity("StorePilot.Domain.Entities.Product", b =>
                 {
                     b.HasOne("StorePilot.Domain.Entities.ProductGroup", "Group")
@@ -150,6 +250,24 @@ namespace StorePilot.Infrastructure.Data.Migrations
                     b.Navigation("Group");
 
                     b.Navigation("Unit");
+                });
+
+            modelBuilder.Entity("StorePilot.Domain.Entities.Supplier", b =>
+                {
+                    b.HasOne("StorePilot.Domain.Entities.Person", "Person")
+                        .WithOne("Supplier")
+                        .HasForeignKey("StorePilot.Domain.Entities.Supplier", "PersonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Person");
+                });
+
+            modelBuilder.Entity("StorePilot.Domain.Entities.Person", b =>
+                {
+                    b.Navigation("Customer");
+
+                    b.Navigation("Supplier");
                 });
 
             modelBuilder.Entity("StorePilot.Domain.Entities.ProductGroup", b =>

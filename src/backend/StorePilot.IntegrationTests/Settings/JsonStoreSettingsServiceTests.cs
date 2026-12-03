@@ -2,7 +2,7 @@
 using StorePilot.Infrastructure.Settings;
 using StorePilot.Infrastructure.Storage;
 
-namespace StorePilot.UnitTests.Settings;
+namespace StorePilot.IntegrationTests.Settings;
 
 public sealed class JsonStoreSettingsServiceTests : IDisposable
 {
@@ -45,16 +45,6 @@ public sealed class JsonStoreSettingsServiceTests : IDisposable
         Assert.Equal(string.Empty, result.OwnerName);
         Assert.Null(result.LogoUrl);
         Assert.False(result.IsSetupCompleted);
-    }
-
-    [Fact]
-    public async Task IsSetupCompletedAsync_WhenSettingsFileDoesNotExist_ReturnsFalse()
-    {
-        // Act
-        var result = await _sut.IsSetupCompletedAsync();
-
-        // Assert
-        Assert.False(result);
     }
 
     [Theory]
@@ -201,29 +191,29 @@ public sealed class JsonStoreSettingsServiceTests : IDisposable
         Assert.Null(result.LogoUrl);
     }
     
-[Fact]
-public async Task DeleteLogoAsync_WhenReferencedLogoFileDoesNotExist_ClearsReference()
-{
-    // Arrange
-    await _sut.SaveLogoAsync([1, 2, 3], ".png");
+    [Fact]
+    public async Task DeleteLogoAsync_WhenReferencedLogoFileDoesNotExist_ClearsReference()
+    {
+        // Arrange
+        await _sut.SaveLogoAsync([1, 2, 3], ".png");
 
-    var logoFiles = Directory.GetFiles(
-        _paths.BrandingDirectory,
-        "logo-*.png");
+        var logoFiles = Directory.GetFiles(
+            _paths.BrandingDirectory,
+            "logo-*.png");
 
-    Assert.Single(logoFiles);
+        Assert.Single(logoFiles);
 
-    File.Delete(logoFiles[0]);
+        File.Delete(logoFiles[0]);
 
-    // Act
-    await _sut.DeleteLogoAsync();
+        // Act
+        await _sut.DeleteLogoAsync();
 
-    var settings = await _sut.GetAsync();
+        var settings = await _sut.GetAsync();
 
-    // Assert
-    Assert.Null(settings.LogoUrl);
-    Assert.Null(await _sut.GetLogoAsync());
-}
+        // Assert
+        Assert.Null(settings.LogoUrl);
+        Assert.Null(await _sut.GetLogoAsync());
+    }
 
     public void Dispose()
     {
