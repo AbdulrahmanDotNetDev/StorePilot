@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using StorePilot.Application.Common;
+using StorePilot.Application.Common.Normalizers;
 using StorePilot.Application.Dtos.People;
 
 namespace StorePilot.Application.Validators.People;
@@ -14,7 +14,7 @@ public sealed class CreatePersonDtoValidator : AbstractValidator<CreatePersonDto
             .Must(name => !string.IsNullOrWhiteSpace(name))
             .WithMessage("Person name is required.")
             .Must(name =>
-                PersonDataNormalizer.NormalizeName(name).Length <= 100)
+                DataNormalizer.NormalizeName(name).Length <= 100)
             .WithMessage("Person name cannot exceed 100 characters.");
 
         RuleFor(dto => dto.Phone)
@@ -25,13 +25,13 @@ public sealed class CreatePersonDtoValidator : AbstractValidator<CreatePersonDto
 
         RuleFor(dto => dto.Address)
             .Must(value =>
-                PersonDataNormalizer.NormalizeOptionalText(value) is not
+                DataNormalizer.NormalizeOptionalText(value) is not
                 { Length: > 250 })
             .WithMessage("Address cannot exceed 250 characters.");
 
         RuleFor(dto => dto.Notes)
             .Must(value =>
-                PersonDataNormalizer.NormalizeOptionalText(value) is not
+                DataNormalizer.NormalizeOptionalText(value) is not
                 { Length: > 500 })
             .WithMessage("Notes cannot exceed 500 characters.");
     }

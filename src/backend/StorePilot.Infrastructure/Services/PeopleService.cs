@@ -3,6 +3,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using StorePilot.Application.Common;
+using StorePilot.Application.Common.Normalizers;
 using StorePilot.Application.Dtos.People;
 using StorePilot.Application.Enums;
 using StorePilot.Application.Exceptions;
@@ -38,7 +39,7 @@ public sealed class PeopleService(
 
         if (!string.IsNullOrWhiteSpace(search))
         {
-            var nameTerm = PersonDataNormalizer.NormalizeName(search);
+            var nameTerm = DataNormalizer.NormalizeName(search);
             var phoneTerm = PersonDataNormalizer.NormalizePhone(search);
 
             query = query.Where(person =>
@@ -135,10 +136,10 @@ public sealed class PeopleService(
 
         var person = new Person
         {
-            Name = PersonDataNormalizer.NormalizeName(dto.Name),
+            Name = DataNormalizer.NormalizeName(dto.Name),
             Phone = PersonDataNormalizer.NormalizePhone(dto.Phone),
-            Address = PersonDataNormalizer.NormalizeOptionalText(dto.Address),
-            Notes = PersonDataNormalizer.NormalizeOptionalText(dto.Notes)
+            Address = DataNormalizer.NormalizeOptionalText(dto.Address),
+            Notes = DataNormalizer.NormalizeOptionalText(dto.Notes)
         };
 
         if (dto.IsCustomer)
@@ -171,10 +172,10 @@ public sealed class PeopleService(
 
         await updatePersonValidator.ValidateAndThrowAsync(dto, cancellationToken);
 
-        person.Name = PersonDataNormalizer.NormalizeName(dto.Name);
+        person.Name = DataNormalizer.NormalizeName(dto.Name);
         person.Phone = PersonDataNormalizer.NormalizePhone(dto.Phone);
-        person.Address = PersonDataNormalizer.NormalizeOptionalText(dto.Address);
-        person.Notes = PersonDataNormalizer.NormalizeOptionalText(dto.Notes);
+        person.Address = DataNormalizer.NormalizeOptionalText(dto.Address);
+        person.Notes = DataNormalizer.NormalizeOptionalText(dto.Notes);
 
         await SaveChangesAsync(cancellationToken);
 
