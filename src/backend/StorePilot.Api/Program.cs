@@ -2,8 +2,10 @@ using FluentValidation;
 using Serilog;
 using StorePilot.Api.ExceptionHandling;
 using StorePilot.Application.Dtos.People;
+using StorePilot.Application.Dtos.Products;
 using StorePilot.Application.Interfaces;
 using StorePilot.Application.Validators.People;
+using StorePilot.Application.Validators.Products;
 using StorePilot.Infrastructure;
 using StorePilot.Infrastructure.Data;
 using StorePilot.Infrastructure.Services;
@@ -63,6 +65,11 @@ try
     builder.Services.AddScoped<IValidator<UpdatePersonDto>, UpdatePersonDtoValidator>();
 
     builder.Services.AddScoped<IPeopleService, PeopleService>();
+
+    builder.Services.AddScoped<IValidator<CreateProductDto>, CreateProductDtoValidator>();
+    builder.Services.AddScoped<IValidator<UpdateProductDto>, UpdateProductDtoValidator>();
+
+    builder.Services.AddScoped<IProductsService, ProductsService>();
 
     var app = builder.Build();
 
