@@ -9,7 +9,7 @@ using StorePilot.Infrastructure.Data;
 using StorePilot.Infrastructure.Settings;
 using StorePilot.Infrastructure.Storage;
 
-namespace StorePilot.IntegrationTests.Api;
+namespace StorePilot.IntegrationTests.Factory;
 
 public sealed class StorePilotApiFactory : WebApplicationFactory<Program>
 {
@@ -39,7 +39,9 @@ public sealed class StorePilotApiFactory : WebApplicationFactory<Program>
                         serviceProvider.GetRequiredService<SqliteConnection>());
                 });
 
-            var paths = new AppDataPaths(_testRootPath, Path.Combine(_testRootPath, "Backups"));
+            var paths = new AppDataPaths(
+                _testRootPath,
+                Path.Combine(_testRootPath, "Backups"));
 
             services.AddSingleton(paths);
 
@@ -51,9 +53,30 @@ public sealed class StorePilotApiFactory : WebApplicationFactory<Program>
     {
         await using var scope = Services.CreateAsyncScope();
 
-        var dbContext = scope.ServiceProvider.GetRequiredService<StorePilotDbContext>();
+        var dbContext = scope.ServiceProvider
+            .GetRequiredService<StorePilotDbContext>();
 
         await dbContext.Database.EnsureCreatedAsync();
+    }
+
+    public async Task<(int UnitId, int GroupId)> GetProductReferenceIdsAsync()
+    {
+        await using var scope = Services.CreateAsyncScope();
+
+        var dbContext = scope.ServiceProvider
+            .GetRequiredService<StorePilotDbContext>();
+
+        var unitId = await dbContext.Units
+            .Where(unit => unit.Name == "قطعة")
+            .Select(unit => unit.Id)
+            .SingleAsync();
+
+        var groupId = await dbContext.ProductGroups
+            .Where(group => group.Name == "عام")
+            .Select(group => group.Id)
+            .SingleAsync();
+
+        return (unitId, groupId);
     }
 
     protected override void Dispose(bool disposing)
@@ -61,6 +84,8 @@ public sealed class StorePilotApiFactory : WebApplicationFactory<Program>
         base.Dispose(disposing);
 
         if (disposing && Directory.Exists(_testRootPath))
+        {
             Directory.Delete(_testRootPath, recursive: true);
+        }
     }
 }

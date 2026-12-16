@@ -1,8 +1,9 @@
-﻿using System.Net;
+﻿using StorePilot.IntegrationTests.Factory;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 
-namespace StorePilot.IntegrationTests.Api;
+namespace StorePilot.IntegrationTests.System;
 
 public sealed class SystemApiTests
 {

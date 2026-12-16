@@ -4,8 +4,9 @@ using Microsoft.Extensions.DependencyInjection;
 using StorePilot.Application.Dtos.Dashboard;
 using StorePilot.Domain.Entities;
 using StorePilot.Infrastructure.Data;
+using StorePilot.IntegrationTests.Factory;
 
-namespace StorePilot.IntegrationTests.Api;
+namespace StorePilot.IntegrationTests.Dashboard;
 
 public sealed class DashboardApiTests
 {
@@ -41,7 +42,7 @@ public sealed class DashboardApiTests
             var dbContext = scope.ServiceProvider
                 .GetRequiredService<StorePilotDbContext>();
 
-            var unit = new Unit { Name = "قطعة" };
+            var unit = new Unit { Name = "متر" };
             var group = new ProductGroup { Name = "اختبار" };
 
             dbContext.Units.Add(unit);
