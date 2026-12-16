@@ -10,9 +10,6 @@ public sealed class Product
     [MaxLength(50)]
     public string Name { get; set; } = null!;
 
-    [MaxLength(20)]
-    public string? Code { get; set; }
-
     public decimal SalePrice { get; set; } = 0;
     public decimal PurchasePrice { get; set; } = 0;
 

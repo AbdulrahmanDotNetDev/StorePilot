@@ -6,7 +6,7 @@ namespace StorePilot.Application.Interfaces;
 public interface IProductsService
 {
     Task<PagedResult<ProductListItemDto>> GetAllAsync(
-        string? search,
+        string? name,
         int? groupId,
         bool? isActive,
         int pageNumber = 1,

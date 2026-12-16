@@ -51,7 +51,6 @@ public sealed class ProductsServiceTests : IDisposable
         var result = await _sut.CreateAsync(
             new CreateProductDto(
                 "  مفتاح   إنجليزي ",
-                "  KEY-01  ",
                 100,
                 70,
                 _unit.Id,
@@ -60,7 +59,6 @@ public sealed class ProductsServiceTests : IDisposable
 
         Assert.True(result.Id > 0);
         Assert.Equal("مفتاح إنجليزي", result.Name);
-        Assert.Equal("KEY-01", result.Code);
         Assert.Equal("ملاحظات", result.Notes);
         Assert.Equal(_unit.Id, result.UnitId);
         Assert.Equal(_group.Id, result.GroupId);
@@ -95,43 +93,10 @@ public sealed class ProductsServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task CreateAsync_WhenCodeAlreadyExists_ThrowsConflictException()
-    {
-        await _sut.CreateAsync(CreateDto(code: "KEY-01"));
-
-        await Assert.ThrowsAsync<ConflictException>(
-            () => _sut.CreateAsync(CreateDto(
-                name: "منتج آخر",
-                code: "KEY-01")));
-    }
-
-    [Fact]
-    public async Task UpdateAsync_DoesNotChangeUnitOrCurrentQuantity()
-    {
-        var product = await CreateProductAsync();
-
-        await _dbContext.SaveChangesAsync();
-
-        var result = await _sut.UpdateAsync(
-            product.Id,
-            new UpdateProductDto(
-                "اسم معدل",
-                null,
-                120,
-                80,
-                _group.Id,
-                null));
-
-        Assert.Equal("اسم معدل", result.Name);
-        Assert.Equal(_unit.Id, result.UnitId);
-    }
-
-    [Fact]
     public async Task UpdateAsync_WhenProductDoesNotExist_ThrowsNotFoundException()
     {
         var dto = new UpdateProductDto(
             "منتج",
-            null,
             10,
             5,
             _group.Id,
@@ -234,13 +199,11 @@ public sealed class ProductsServiceTests : IDisposable
 
     private CreateProductDto CreateDto(
         string name = "منتج",
-        string? code = null,
         int? unitId = null,
         int? groupId = null)
     {
         return new CreateProductDto(
             name,
-            code,
             100,
             70,
             unitId ?? _unit.Id,

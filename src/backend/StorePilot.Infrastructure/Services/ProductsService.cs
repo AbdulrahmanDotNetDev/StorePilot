@@ -20,7 +20,7 @@ public sealed class ProductsService(
     : IProductsService
 {
     public async Task<PagedResult<ProductListItemDto>> GetAllAsync(
-        string? search,
+        string? name,
         int? groupId,
         bool? isActive,
         int pageNumber = 1,
@@ -36,13 +36,13 @@ public sealed class ProductsService(
             .AsNoTracking()
             .AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(search))
+        if (!string.IsNullOrWhiteSpace(name))
         {
-            var nameTerm = DataNormalizer.NormalizeName(search);
+            name = DataNormalizer.NormalizeName(name);
 
-            if (nameTerm.Length > 0)
+            if (name.Length > 0)
                 query = query.Where(product =>
-                    product.Name.StartsWith(nameTerm));
+                    product.Name.StartsWith(name));
         }
 
         if (groupId.HasValue)
@@ -119,7 +119,6 @@ public sealed class ProductsService(
         var product = new Product
         {
             Name = DataNormalizer.NormalizeName(dto.Name),
-            Code = ProductDataNormalizer.NormalizeCode(dto.Code),
             SalePrice = dto.SalePrice,
             PurchasePrice = dto.PurchasePrice,
             UnitId = dto.UnitId,
@@ -161,7 +160,6 @@ public sealed class ProductsService(
         await EnsureGroupExistsAsync(dto.GroupId, cancellationToken);
 
         product.Name = DataNormalizer.NormalizeName(dto.Name);
-        product.Code = ProductDataNormalizer.NormalizeCode(dto.Code);
         product.SalePrice = dto.SalePrice;
         product.PurchasePrice = dto.PurchasePrice;
         product.GroupId = dto.GroupId;
@@ -321,7 +319,6 @@ public sealed class ProductsService(
         return new ProductDto(
             product.Id,
             product.Name,
-            product.Code,
             product.SalePrice,
             product.PurchasePrice,
             product.UnitId,

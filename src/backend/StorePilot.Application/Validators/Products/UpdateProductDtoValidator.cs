@@ -17,12 +17,6 @@ public sealed class UpdateProductDtoValidator
                 DataNormalizer.NormalizeName(name).Length <= 50)
             .WithMessage("Product name cannot exceed 50 characters.");
 
-        RuleFor(dto => dto.Code)
-            .Must(code =>
-                ProductDataNormalizer.NormalizeCode(code) is not
-                { Length: > 20 })
-            .WithMessage("Product code cannot exceed 20 characters.");
-
         RuleFor(dto => dto.SalePrice)
             .GreaterThanOrEqualTo(0)
             .WithMessage("Sale price cannot be negative.");

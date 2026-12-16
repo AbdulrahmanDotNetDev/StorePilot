@@ -15,13 +15,6 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(p => p.Id)
             .ValueGeneratedOnAdd();
 
-        builder.Property(p => p.Code)
-            .HasMaxLength(20);
-
-        builder.Property(p => p.Name)
-            .IsRequired()
-            .HasMaxLength(50);
-
         builder.Property(p => p.SalePrice)
             .HasPrecision(18, 2)
             .HasDefaultValue(0);
@@ -49,9 +42,5 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.HasIndex(p => p.Name)
             .IsUnique()
             .HasDatabaseName("UQ_Products_Name");
-
-        builder.HasIndex(p => p.Code)
-            .IsUnique()
-            .HasDatabaseName("UQ_Products_Code");
     }
 }

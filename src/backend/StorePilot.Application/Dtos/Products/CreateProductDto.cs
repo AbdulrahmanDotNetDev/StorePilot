@@ -2,7 +2,6 @@
 
 public sealed record CreateProductDto(
     string Name,
-    string? Code,
     decimal SalePrice,
     decimal PurchasePrice,
     int UnitId,
