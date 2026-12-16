@@ -22,14 +22,6 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .IsRequired()
             .HasMaxLength(50);
 
-        builder.Property(p => p.CurrentQuantity)
-            .HasPrecision(18, 2)
-            .HasDefaultValue(0);
-
-        builder.Property(p => p.MinQuantity)
-            .HasPrecision(18, 2)
-            .HasDefaultValue(0);
-
         builder.Property(p => p.SalePrice)
             .HasPrecision(18, 2)
             .HasDefaultValue(0);

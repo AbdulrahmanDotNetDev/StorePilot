@@ -4,7 +4,6 @@ public sealed record ProductListItemDto(
     int Id,
     string Name,
     decimal SalePrice,
-    decimal CurrentQuantity,
     int UnitId,
     string UnitName,
     int GroupId,

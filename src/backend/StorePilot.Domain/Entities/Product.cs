@@ -15,8 +15,6 @@ public sealed class Product
 
     public decimal SalePrice { get; set; } = 0;
     public decimal PurchasePrice { get; set; } = 0;
-    public decimal MinQuantity { get; set; } = 0;
-    public decimal CurrentQuantity { get; set; }
 
     public int UnitId { get; set; }
     public Unit Unit { get; set; } = null!;

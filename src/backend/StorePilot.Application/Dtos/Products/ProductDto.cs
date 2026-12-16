@@ -6,8 +6,6 @@ public sealed record ProductDto(
     string? Code,
     decimal SalePrice,
     decimal PurchasePrice,
-    decimal MinQuantity,
-    decimal CurrentQuantity,
     int UnitId,
     string UnitName,
     int GroupId,

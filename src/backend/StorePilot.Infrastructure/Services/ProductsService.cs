@@ -74,7 +74,6 @@ public sealed class ProductsService(
                 product.Id,
                 product.Name,
                 product.SalePrice,
-                product.CurrentQuantity,
                 product.UnitId,
                 product.Unit.Name,
                 product.GroupId,
@@ -123,7 +122,6 @@ public sealed class ProductsService(
             Code = ProductDataNormalizer.NormalizeCode(dto.Code),
             SalePrice = dto.SalePrice,
             PurchasePrice = dto.PurchasePrice,
-            MinQuantity = dto.MinQuantity,
             UnitId = dto.UnitId,
             GroupId = dto.GroupId,
             Notes = DataNormalizer.NormalizeOptionalText(dto.Notes),
@@ -166,7 +164,6 @@ public sealed class ProductsService(
         product.Code = ProductDataNormalizer.NormalizeCode(dto.Code);
         product.SalePrice = dto.SalePrice;
         product.PurchasePrice = dto.PurchasePrice;
-        product.MinQuantity = dto.MinQuantity;
         product.GroupId = dto.GroupId;
         product.Notes = DataNormalizer.NormalizeOptionalText(dto.Notes);
 
@@ -327,8 +324,6 @@ public sealed class ProductsService(
             product.Code,
             product.SalePrice,
             product.PurchasePrice,
-            product.MinQuantity,
-            product.CurrentQuantity,
             product.UnitId,
             product.Unit.Name,
             product.GroupId,

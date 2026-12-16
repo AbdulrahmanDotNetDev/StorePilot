@@ -5,7 +5,6 @@ public sealed record CreateProductDto(
     string? Code,
     decimal SalePrice,
     decimal PurchasePrice,
-    decimal MinQuantity,
     int UnitId,
     int GroupId,
     string? Notes);

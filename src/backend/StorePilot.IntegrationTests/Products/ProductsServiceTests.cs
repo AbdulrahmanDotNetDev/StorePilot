@@ -54,7 +54,6 @@ public sealed class ProductsServiceTests : IDisposable
                 "  KEY-01  ",
                 100,
                 70,
-                5,
                 _unit.Id,
                 _group.Id,
                 "  ملاحظات  "));
@@ -65,7 +64,6 @@ public sealed class ProductsServiceTests : IDisposable
         Assert.Equal("ملاحظات", result.Notes);
         Assert.Equal(_unit.Id, result.UnitId);
         Assert.Equal(_group.Id, result.GroupId);
-        Assert.Equal(0, result.CurrentQuantity);
         Assert.True(result.IsActive);
     }
 
@@ -112,7 +110,6 @@ public sealed class ProductsServiceTests : IDisposable
     {
         var product = await CreateProductAsync();
 
-        product.CurrentQuantity = 25;
         await _dbContext.SaveChangesAsync();
 
         var result = await _sut.UpdateAsync(
@@ -122,12 +119,10 @@ public sealed class ProductsServiceTests : IDisposable
                 null,
                 120,
                 80,
-                10,
                 _group.Id,
                 null));
 
         Assert.Equal("اسم معدل", result.Name);
-        Assert.Equal(25, result.CurrentQuantity);
         Assert.Equal(_unit.Id, result.UnitId);
     }
 
@@ -139,7 +134,6 @@ public sealed class ProductsServiceTests : IDisposable
             null,
             10,
             5,
-            0,
             _group.Id,
             null);
 
@@ -249,7 +243,6 @@ public sealed class ProductsServiceTests : IDisposable
             code,
             100,
             70,
-            0,
             unitId ?? _unit.Id,
             groupId ?? _group.Id,
             null);

@@ -31,10 +31,6 @@ public sealed class CreateProductDtoValidator
             .GreaterThanOrEqualTo(0)
             .WithMessage("Purchase price cannot be negative.");
 
-        RuleFor(dto => dto.MinQuantity)
-            .GreaterThanOrEqualTo(0)
-            .WithMessage("Minimum quantity cannot be negative.");
-
         RuleFor(dto => dto.UnitId)
             .GreaterThan(0)
             .WithMessage("A valid unit is required.");
