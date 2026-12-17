@@ -90,7 +90,7 @@ describe('useProducts', () => {
     })
 
     const initialParams: GetProductsParams = {
-      search: 'محبس',
+      name: 'محبس',
       pageNumber: 1,
       pageSize: 10,
     }
@@ -108,7 +108,7 @@ describe('useProducts', () => {
     rerender({
       params: {
         ...initialParams,
-        search: 'ماسورة',
+        name: 'ماسورة',
       },
     })
 

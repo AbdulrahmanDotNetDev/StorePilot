@@ -25,7 +25,7 @@ export function useProducts(
   params: GetProductsParams = {},
 ): UseProductsResult {
   const {
-    search,
+    name: search,
     groupId,
     isActive,
     pageNumber,
@@ -58,7 +58,7 @@ export function useProducts(
 
     getProducts(
       {
-        search,
+        name: search,
         groupId,
         isActive,
         pageNumber,

@@ -4,8 +4,9 @@ using StorePilot.Infrastructure.Data;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using StorePilot.IntegrationTests.Factory;
 
-namespace StorePilot.IntegrationTests.Factory;
+namespace StorePilot.IntegrationTests.Products;
 
 public sealed class ProductsApiTests
 {
@@ -27,7 +28,6 @@ public sealed class ProductsApiTests
             new
             {
                 name = "مفتاح إنجليزي",
-                code = "KEY-001",
                 salePrice = 100,
                 purchasePrice = 70,
                 unitId,
@@ -75,7 +75,7 @@ public sealed class ProductsApiTests
 
         // Verify query parameter binding and the list response contract.
         var listResponse = await client.GetAsync(
-            $"/api/products?search=مفتاح&groupId={groupId}&isActive=true&pageNumber=1&pageSize=10");
+            $"/api/products?name=مفتاح&groupId={groupId}&isActive=true&pageNumber=1&pageSize=10");
 
         Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
 
@@ -105,7 +105,6 @@ public sealed class ProductsApiTests
             new
             {
                 name = " ",
-                code = (string?)null,
                 salePrice = -10,
                 purchasePrice = 70,
                 unitId,
@@ -132,7 +131,6 @@ public sealed class ProductsApiTests
         var request = new
         {
             name = "مفتاح",
-            code = (string?)null,
             salePrice = 100,
             purchasePrice = 70,
             unitId,
@@ -176,7 +174,6 @@ public sealed class ProductsApiTests
             new
             {
                 name = "مفتاح معدل",
-                code = "KEY-002",
                 salePrice = 120,
                 purchasePrice = 80,
                 groupId,
@@ -239,7 +236,6 @@ public sealed class ProductsApiTests
             new
             {
                 name = "منتج للاختبار",
-                code = "TEST-001",
                 salePrice = 100,
                 purchasePrice = 70,
                 unitId,

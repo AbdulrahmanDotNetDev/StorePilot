@@ -39,7 +39,7 @@ export interface PagedResult<T> {
 }
 
 export interface GetProductsParams {
-  search?: string
+  name?: string
   groupId?: number
   isActive?: boolean
   pageNumber?: number

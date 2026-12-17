@@ -64,7 +64,7 @@ function ProductsPage() {
   const [pageError, setPageError] = useState<string | null>(null)
 
   const products = useProducts({
-    search: search || undefined,
+    name: search || undefined,
     groupId,
     isActive:
       statusFilter === 'All'

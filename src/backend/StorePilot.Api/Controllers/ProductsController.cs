@@ -12,7 +12,7 @@ public sealed class ProductsController(
 {
     [HttpGet]
     public async Task<ActionResult<PagedResult<ProductListItemDto>>> GetAll(
-        [FromQuery] string? search,
+        [FromQuery] string? name,
         [FromQuery] int? groupId,
         [FromQuery] bool? isActive,
         [FromQuery] int pageNumber = 1,
@@ -20,7 +20,7 @@ public sealed class ProductsController(
         CancellationToken cancellationToken = default)
     {
         var result = await productsService.GetAllAsync(
-            search,
+            name,
             groupId,
             isActive,
             pageNumber,

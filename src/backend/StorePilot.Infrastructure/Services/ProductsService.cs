@@ -165,7 +165,7 @@ public sealed class ProductsService(
         product.GroupId = dto.GroupId;
         product.Notes = DataNormalizer.NormalizeOptionalText(dto.Notes);
 
-        // UnitId and CurrentQuantity are intentionally immutable here.
+        // UnitId is intentionally immutable here.
         await SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(
@@ -273,14 +273,6 @@ public sealed class ProductsService(
             StringComparison.OrdinalIgnoreCase))
         {
             message = "A product with this name already exists.";
-            return true;
-        }
-
-        if (sqliteException.Message.Contains(
-            "Products.Code",
-            StringComparison.OrdinalIgnoreCase))
-        {
-            message = "A product with this code already exists.";
             return true;
         }
 
