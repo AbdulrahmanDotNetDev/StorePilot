@@ -1,0 +1,228 @@
+.products {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.products__page-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.products__page-actions button,
+.products__table td button {
+  min-height: 38px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.products__page-actions button:disabled,
+.products__table button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.products__form-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.products__form-section h2 {
+  font-size: var(--font-size-lg);
+}
+
+.products__toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.products__search {
+  display: flex;
+  flex: 1;
+  min-width: 240px;
+  gap: var(--space-2);
+}
+
+.products__search input,
+.products__filters select {
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.products__search input {
+  flex: 1;
+  min-width: 0;
+}
+
+.products__search button,
+.products__pagination button,
+.products__message button {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.products__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.products__filters label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.products__table-wrapper {
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.products__table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.products__table th,
+.products__table td {
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.products__table th {
+  background: #f8fafc;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.products__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.products__table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.products__status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+}
+
+.products__status--active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.products__status--inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.products__row-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.products__table td .products__status-button {
+  background: var(--color-border);
+  color: var(--color-text);
+}
+
+.products__message {
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.products__message--error {
+  color: var(--color-danger);
+}
+
+.products__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.products__pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.products__pagination button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.products__search button:hover,
+.products__pagination button:not(:disabled):hover,
+.products__message button:hover {
+  background: var(--color-primary-dark);
+}
+
+.products__search input:focus-visible,
+.products__filters select:focus-visible,
+.products__search button:focus-visible,
+.products__pagination button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .products__toolbar,
+  .products__search,
+  .products__filters {
+    width: 100%;
+  }
+
+  .products__filters label {
+    flex: 1;
+    min-width: 120px;
+  }
+
+  .products__pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

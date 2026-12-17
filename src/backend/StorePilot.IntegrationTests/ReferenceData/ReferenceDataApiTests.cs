@@ -4,8 +4,9 @@ using Microsoft.Extensions.DependencyInjection;
 using StorePilot.Application.Dtos.ReferenceData;
 using StorePilot.Domain.Entities;
 using StorePilot.Infrastructure.Data;
+using StorePilot.IntegrationTests.Factory;
 
-namespace StorePilot.IntegrationTests.Api;
+namespace StorePilot.IntegrationTests.ReferenceData;
 
 public sealed class ReferenceDataApiTests
 {

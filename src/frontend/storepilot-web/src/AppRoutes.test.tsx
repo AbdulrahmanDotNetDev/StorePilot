@@ -4,11 +4,37 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getDashboardSummary } from './features/dashboard/api/dashboardApi'
+import {
+  getGroups,
+  getUnits,
+} from './features/products/api/productsApi'
 import type { DashboardSummary } from './features/dashboard/types/dashboard'
 import AppRoutes from './AppRoutes'
 
 vi.mock('./features/dashboard/api/dashboardApi', () => ({
   getDashboardSummary: vi.fn(),
+}))
+
+vi.mock('./features/products/hooks/useProducts', () => ({
+  useProducts: () => ({
+    data: {
+      items: [],
+      pageNumber: 1,
+      pageSize: 10,
+      totalCount: 0,
+      totalPages: 0,
+      hasPreviousPage: false,
+      hasNextPage: false,
+    },
+    isLoading: false,
+    error: null,
+    retry: vi.fn(),
+  }),
+}))
+
+vi.mock('./features/products/api/productsApi', () => ({
+  getUnits: vi.fn().mockResolvedValue([]),
+  getGroups: vi.fn().mockResolvedValue([]),
 }))
 
 const mockedGetDashboardSummary = vi.mocked(getDashboardSummary)
@@ -20,7 +46,11 @@ const summary: DashboardSummary = {
 describe('AppRoutes', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+
     mockedGetDashboardSummary.mockResolvedValue(summary)
+
+    vi.mocked(getUnits).mockResolvedValue([])
+    vi.mocked(getGroups).mockResolvedValue([])
   })
 
   it('should navigate to the selected section', async () => {
@@ -39,9 +69,7 @@ describe('AppRoutes', () => {
     await user.click(productsLink)
 
     expect(
-      await screen.findByText(
-        'هذا القسم قيد التطوير وسيتم تنفيذه لاحقًا.',
-      ),
+      await screen.findByRole('heading', { name: 'الأصناف' }),
     ).toBeInTheDocument()
 
     expect(
