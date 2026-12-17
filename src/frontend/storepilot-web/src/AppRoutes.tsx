@@ -7,6 +7,7 @@ import {
 import DashboardPage from './features/dashboard/pages/DashboardPage'
 import SectionPlaceholderPage from './features/layout/pages/SectionPlaceholderPage'
 import PeoplePage from './features/people/pages/PeoplePage'
+import ProductsPage from './features/products/pages/ProductsPage'
 
 function AppRoutes() {
   return (
@@ -23,12 +24,7 @@ function AppRoutes() {
 
       <Route
         path="/products"
-        element={
-          <SectionPlaceholderPage
-            title="الأصناف"
-            description="إدارة أصناف المتجر."
-          />
-        }
+        element={<ProductsPage />}
       />
 
       <Route
