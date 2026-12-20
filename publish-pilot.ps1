@@ -69,3 +69,17 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host ""
 Write-Host "=== Pilot publish completed ===" -ForegroundColor Green
 Write-Host "Output: $publishDirectory" -ForegroundColor Green
+
+Write-Host "=== Copying startup files ===" -ForegroundColor Cyan
+
+Copy-Item `
+    -Path (Join-Path $PSScriptRoot "start-pilot.ps1") `
+    -Destination $publishDirectory `
+    -Force
+
+Copy-Item `
+    -Path (Join-Path $PSScriptRoot "Start-StorePilot.bat") `
+    -Destination $publishDirectory `
+    -Force
+
+Write-Host "Startup files copied successfully." -ForegroundColor Green
