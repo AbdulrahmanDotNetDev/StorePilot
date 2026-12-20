@@ -110,46 +110,6 @@ public sealed class PeopleDataTests : IDisposable
     }
 
     [Fact]
-    public async Task SavePerson_WhenAssignedBothRoles_AllowsCustomerAndSupplier()
-    {
-        // Arrange
-        var person = new Person
-        {
-            Name = "أحمد محمد",
-            Customer = new Customer(),
-            Supplier = new Supplier(),
-        };
-
-        _dbContext.People.Add(person);
-
-        // Act
-        await _dbContext.SaveChangesAsync();
-
-        // Assert
-        var savedPerson = await _dbContext.People
-            .Include(item => item.Customer)
-            .Include(item => item.Supplier)
-            .SingleAsync();
-
-        Assert.NotNull(savedPerson.Customer);
-        Assert.NotNull(savedPerson.Supplier);
-
-        Assert.Equal(person.Id, savedPerson.Customer.PersonId);
-        Assert.Equal(person.Id, savedPerson.Supplier.PersonId);
-
-        Assert.True(savedPerson.Customer.IsActive);
-        Assert.True(savedPerson.Supplier.IsActive);
-
-        Assert.NotEqual(
-            default,
-            savedPerson.Customer.CreatedAtUtc);
-
-        Assert.NotEqual(
-            default,
-            savedPerson.Supplier.CreatedAtUtc);
-    }
-
-    [Fact]
     public async Task SaveCustomer_WhenPersonAlreadyHasCustomerRole_ThrowsDbUpdateException()
     {
         // Arrange
@@ -165,28 +125,6 @@ public sealed class PeopleDataTests : IDisposable
 
         _dbContext.Customers.Add(
             new Customer { PersonId = person.Id });
-
-        // Act & Assert
-        await Assert.ThrowsAsync<DbUpdateException>(
-            () => _dbContext.SaveChangesAsync());
-    }
-
-    [Fact]
-    public async Task SaveSupplier_WhenPersonAlreadyHasSupplierRole_ThrowsDbUpdateException()
-    {
-        // Arrange
-        var person = new Person
-        {
-            Name = "أحمد محمد",
-            Supplier = new Supplier()
-        };
-
-        _dbContext.People.Add(person);
-        await _dbContext.SaveChangesAsync();
-        _dbContext.ChangeTracker.Clear();
-
-        _dbContext.Suppliers.Add(
-            new Supplier { PersonId = person.Id });
 
         // Act & Assert
         await Assert.ThrowsAsync<DbUpdateException>(

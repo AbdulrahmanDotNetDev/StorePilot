@@ -57,7 +57,6 @@ public sealed class PeopleServiceTests : IDisposable
         Assert.Equal("ملاحظات", result.Notes);
         Assert.NotEqual(default, result.CreatedAtUtc);
         Assert.Null(result.Customer);
-        Assert.Null(result.Supplier);
     }
 
     [Fact]
@@ -110,50 +109,34 @@ public sealed class PeopleServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task AddRoles_WhenPersonHasNoRoles_AddsBothRoles()
-    {
-        // Arrange
-        var person = await CreatePersonAsync("أحمد محمد");
-
-        // Act
-        person = await _sut.SetRolesAsync(person.Id, new SetPersonRolesDto(true, true));
-
-        // Assert
-
-        Assert.True(person?.Customer?.IsActive);
-        Assert.True(person?.Supplier?.IsActive);
-    }
-
-    [Fact]
     public async Task SetRolesAsync_WhenRoleIsDeactivatedAndReactivated_PreservesCreatedAt()
     {
         var person = await CreatePersonAsync("أحمد محمد");
 
         var withCustomer = await _sut.SetRolesAsync(
             person.Id,
-            new SetPersonRolesDto(true, false));
+            new SetPersonRolesDto(true));
 
         var originalCreatedAt = Assert.IsType<PersonRoleDto>(withCustomer.Customer).CreatedAtUtc;
 
         await _sut.SetRolesAsync(
             person.Id,
-            new SetPersonRolesDto(false, false));
+            new SetPersonRolesDto(false));
 
         var reactivated = await _sut.SetRolesAsync(
             person.Id,
-            new SetPersonRolesDto(true, false));
+            new SetPersonRolesDto(true));
 
         Assert.NotNull(reactivated.Customer);
         Assert.True(reactivated.Customer.IsActive);
         Assert.Equal(originalCreatedAt, reactivated.Customer.CreatedAtUtc);
-        Assert.Null(reactivated.Supplier);
     }
 
     [Fact]
     public async Task SetRolesAsync_WhenCalledRepeatedlyWithSameRoles_DoesNotCreateDuplicateRoles()
     {
         var person = await CreatePersonAsync("أحمد محمد");
-        var dto = new SetPersonRolesDto(true, true);
+        var dto = new SetPersonRolesDto(true);
 
         await _sut.SetRolesAsync(person.Id, dto);
         await _sut.SetRolesAsync(person.Id, dto);
@@ -161,12 +144,9 @@ public sealed class PeopleServiceTests : IDisposable
         var result = await _sut.GetByIdAsync(person.Id);
 
         Assert.NotNull(result.Customer);
-        Assert.NotNull(result.Supplier);
         Assert.True(result.Customer.IsActive);
-        Assert.True(result.Supplier.IsActive);
 
         Assert.Equal(1, await _dbContext.Customers.CountAsync());
-        Assert.Equal(1, await _dbContext.Suppliers.CountAsync());
     }
 
     [Fact]
@@ -174,12 +154,7 @@ public sealed class PeopleServiceTests : IDisposable
     {
         // Arrange
         var activeCustomer = await CreatePersonAsync("عميل نشط");
-        await _sut.SetRolesAsync(activeCustomer.Id, new SetPersonRolesDto(true, false));
-
-        var inactiveSupplier = await CreatePersonAsync("مورد غير نشط");
-        await _sut.SetRolesAsync(inactiveSupplier.Id, new SetPersonRolesDto(false, true));
-
-        await _sut.SetRolesAsync(inactiveSupplier.Id, new SetPersonRolesDto(false, false));
+        await _sut.SetRolesAsync(activeCustomer.Id, new SetPersonRolesDto(true));
 
         await CreatePersonAsync("شخص بلا أدوار");
 
@@ -191,7 +166,6 @@ public sealed class PeopleServiceTests : IDisposable
 
         // Assert
         var person = Assert.Single(result.Items);
-        Assert.Equal(inactiveSupplier.Id, person.Id);
     }
 
     [Fact]
@@ -199,7 +173,7 @@ public sealed class PeopleServiceTests : IDisposable
     {
         // Arrange
         var customer = await CreatePersonAsync("عميل");
-        await _sut.SetRolesAsync(customer.Id, new SetPersonRolesDto(true, false));
+        await _sut.SetRolesAsync(customer.Id, new SetPersonRolesDto(true));
 
         await CreatePersonAsync("شخص بلا أدوار");
 

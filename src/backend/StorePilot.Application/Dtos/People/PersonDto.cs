@@ -7,5 +7,4 @@ public sealed record PersonDto(
     string? Address,
     DateTime CreatedAtUtc,
     string? Notes,
-    PersonRoleDto? Customer,
-    PersonRoleDto? Supplier);
+    PersonRoleDto? Customer);

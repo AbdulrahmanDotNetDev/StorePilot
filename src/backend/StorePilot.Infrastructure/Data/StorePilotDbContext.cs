@@ -17,7 +17,6 @@ public sealed class StorePilotDbContext : DbContext
 
     public DbSet<Person> People => Set<Person>();
     public DbSet<Customer> Customers => Set<Customer>();
-    public DbSet<Supplier> Suppliers => Set<Supplier>();
 
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)

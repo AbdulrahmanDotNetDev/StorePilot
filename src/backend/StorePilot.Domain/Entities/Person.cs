@@ -22,6 +22,4 @@ public sealed class Person
     public string? Notes { get; set; }
 
     public Customer? Customer { get; set; }
-
-    public Supplier? Supplier { get; set; }
 }

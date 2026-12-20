@@ -4,5 +4,4 @@ public enum PersonRoleFilter
 {
     All,
     Customers,
-    Suppliers
 }

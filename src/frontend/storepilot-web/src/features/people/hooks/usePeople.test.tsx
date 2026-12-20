@@ -22,7 +22,6 @@ const people: PagedResult<PersonListItem> = {
       name: 'أحمد محمد',
       phone: '01000000000',
       customer: { isActive: true },
-      supplier: null,
     },
   ],
   pageNumber: 1,
