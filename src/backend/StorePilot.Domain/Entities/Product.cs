@@ -11,7 +11,6 @@ public sealed class Product
     public string Name { get; set; } = null!;
 
     public decimal SalePrice { get; set; } = 0;
-    public decimal PurchasePrice { get; set; } = 0;
 
     public int UnitId { get; set; }
     public Unit Unit { get; set; } = null!;

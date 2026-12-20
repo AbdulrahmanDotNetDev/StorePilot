@@ -52,7 +52,6 @@ public sealed class ProductsServiceTests : IDisposable
             new CreateProductDto(
                 "  مفتاح   إنجليزي ",
                 100,
-                70,
                 _unit.Id,
                 _group.Id,
                 "  ملاحظات  "));
@@ -98,7 +97,6 @@ public sealed class ProductsServiceTests : IDisposable
         var dto = new UpdateProductDto(
             "منتج",
             10,
-            5,
             _group.Id,
             null);
 
@@ -205,7 +203,6 @@ public sealed class ProductsServiceTests : IDisposable
         return new CreateProductDto(
             name,
             100,
-            70,
             unitId ?? _unit.Id,
             groupId ?? _group.Id,
             null);

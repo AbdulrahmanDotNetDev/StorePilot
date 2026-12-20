@@ -32,7 +32,6 @@ type StatusFilter = 'All' | 'Active' | 'Inactive'
 const emptyForm: ProductFormValues = {
   name: '',
   salePrice: '',
-  purchasePrice: '',
   unitId: 0,
   groupId: 0,
   notes: '',
@@ -154,7 +153,6 @@ function ProductsPage() {
         const request: CreateProductRequest = {
           name: values.name,
           salePrice: Number(values.salePrice),
-          purchasePrice: Number(values.purchasePrice),
           unitId: values.unitId,
           groupId: values.groupId,
           notes: values.notes || null,
@@ -165,7 +163,6 @@ function ProductsPage() {
         const request: UpdateProductRequest = {
           name: values.name,
           salePrice: Number(values.salePrice),
-          purchasePrice: Number(values.purchasePrice),
           groupId: values.groupId,
           notes: values.notes || null,
         }
@@ -270,7 +267,6 @@ function ProductsPage() {
                   ? {
                       name: editingProduct.name,
                       salePrice: String(editingProduct.salePrice),
-                      purchasePrice: String(editingProduct.purchasePrice),
                       unitId: editingProduct.unitId,
                       groupId: editingProduct.groupId,
                       notes: editingProduct.notes ?? '',

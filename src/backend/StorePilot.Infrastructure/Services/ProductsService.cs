@@ -120,7 +120,6 @@ public sealed class ProductsService(
         {
             Name = DataNormalizer.NormalizeName(dto.Name),
             SalePrice = dto.SalePrice,
-            PurchasePrice = dto.PurchasePrice,
             UnitId = dto.UnitId,
             GroupId = dto.GroupId,
             Notes = DataNormalizer.NormalizeOptionalText(dto.Notes),
@@ -161,7 +160,6 @@ public sealed class ProductsService(
 
         product.Name = DataNormalizer.NormalizeName(dto.Name);
         product.SalePrice = dto.SalePrice;
-        product.PurchasePrice = dto.PurchasePrice;
         product.GroupId = dto.GroupId;
         product.Notes = DataNormalizer.NormalizeOptionalText(dto.Notes);
 
@@ -312,7 +310,6 @@ public sealed class ProductsService(
             product.Id,
             product.Name,
             product.SalePrice,
-            product.PurchasePrice,
             product.UnitId,
             product.Unit.Name,
             product.GroupId,

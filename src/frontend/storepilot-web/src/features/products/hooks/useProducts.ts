@@ -25,7 +25,7 @@ export function useProducts(
   params: GetProductsParams = {},
 ): UseProductsResult {
   const {
-    name: search,
+    name: name,
     groupId,
     isActive,
     pageNumber,
@@ -45,7 +45,7 @@ export function useProducts(
   }, [])
 
   const requestKey = JSON.stringify([
-    search,
+    name,
     groupId,
     isActive,
     pageNumber,
@@ -58,7 +58,7 @@ export function useProducts(
 
     getProducts(
       {
-        name: search,
+        name: name,
         groupId,
         isActive,
         pageNumber,
@@ -90,7 +90,7 @@ export function useProducts(
 
     return () => controller.abort()
   }, [
-    search,
+    name,
     groupId,
     isActive,
     pageNumber,

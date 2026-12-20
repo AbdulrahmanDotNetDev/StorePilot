@@ -21,10 +21,6 @@ public sealed class UpdateProductDtoValidator
             .GreaterThanOrEqualTo(0)
             .WithMessage("Sale price cannot be negative.");
 
-        RuleFor(dto => dto.PurchasePrice)
-            .GreaterThanOrEqualTo(0)
-            .WithMessage("Purchase price cannot be negative.");
-
         RuleFor(dto => dto.GroupId)
             .GreaterThan(0)
             .WithMessage("A valid product group is required.");

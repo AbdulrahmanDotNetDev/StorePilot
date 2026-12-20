@@ -18,7 +18,6 @@ export interface Product {
   id: number
   name: string
   salePrice: number
-  purchasePrice: number
   unitId: number
   unitName: string
   groupId: number
@@ -49,7 +48,6 @@ export interface GetProductsParams {
 export interface CreateProductRequest {
   name: string
   salePrice: number
-  purchasePrice: number
   unitId: number
   groupId: number
   notes: string | null
@@ -58,7 +56,6 @@ export interface CreateProductRequest {
 export interface UpdateProductRequest {
   name: string
   salePrice: number
-  purchasePrice: number
   groupId: number
   notes: string | null
 }

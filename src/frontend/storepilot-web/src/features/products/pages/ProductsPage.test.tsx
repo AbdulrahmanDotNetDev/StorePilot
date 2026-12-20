@@ -50,7 +50,6 @@ const product: Product = {
   id: 1,
   name: 'محبس',
   salePrice: 50,
-  purchasePrice: 35,
   unitId: 1,
   unitName: 'قطعة',
   groupId: 1,
@@ -144,11 +143,6 @@ describe('ProductsPage', () => {
       '60',
     )
 
-    await user.type(
-      screen.getByLabelText('سعر الشراء *'),
-      '40',
-    )
-
     await user.selectOptions(
       screen.getByLabelText('الوحدة *'),
       '1',
@@ -167,7 +161,6 @@ describe('ProductsPage', () => {
       expect(mockedCreateProduct).toHaveBeenCalledWith({
         name: 'محبس جديد',
         salePrice: 60,
-        purchasePrice: 40,
         unitId: 1,
         groupId: 1,
         notes: null,
@@ -211,7 +204,6 @@ describe('ProductsPage', () => {
       expect(mockedUpdateProduct).toHaveBeenCalledWith(1, {
         name: 'محبس معدل',
         salePrice: 50,
-        purchasePrice: 35,
         groupId: 1,
         notes: null,
       })
