@@ -120,7 +120,6 @@ public sealed class PeopleApiTests
             new
             {
                 isCustomer = true,
-                isSupplier = true
             });
 
         Assert.Equal(HttpStatusCode.OK, rolesResponse.StatusCode);
@@ -130,10 +129,6 @@ public sealed class PeopleApiTests
 
         Assert.True(
             updatedPerson.GetProperty("customer")
-                .GetProperty("isActive").GetBoolean());
-
-        Assert.True(
-            updatedPerson.GetProperty("supplier")
                 .GetProperty("isActive").GetBoolean());
     }
 

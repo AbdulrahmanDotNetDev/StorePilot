@@ -156,7 +156,10 @@ public sealed class PeopleServiceTests : IDisposable
         var activeCustomer = await CreatePersonAsync("عميل نشط");
         await _sut.SetRolesAsync(activeCustomer.Id, new SetPersonRolesDto(true));
 
-        await CreatePersonAsync("شخص بلا أدوار");
+        var inActiveCustomer = await CreatePersonAsync("شخص بلا أدوار");
+        await _sut.SetRolesAsync(inActiveCustomer.Id, new SetPersonRolesDto(true));
+
+        await _sut.SetRolesAsync(inActiveCustomer.Id, new SetPersonRolesDto(false));
 
         // Act
         var result = await _sut.GetAllAsync(
