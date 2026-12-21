@@ -24,4 +24,8 @@
     <ProjectReference Include="..\StorePilot.Domain\StorePilot.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Data\Migrations\" />
+  </ItemGroup>
+
 </Project>
