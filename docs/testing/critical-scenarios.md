@@ -20,7 +20,6 @@ Use API integration tests for endpoint validation and HTTP response behavior.
 - [ ] Product requires a valid UnitId.
 - [ ] Product requires a valid GroupId.
 - [ ] Product creation and update follow existing validation rules.
-- [ ] Inactive products cannot be used in newly posted invoices.
 - [ ] Product code and inventory quantity fields are not required or exposed.
 - [ ] Historical invoice item snapshots remain unchanged after product edits.
 
@@ -63,7 +62,24 @@ Use API integration tests for endpoint validation and HTTP response behavior.
 - [ ] Invalid invoice items prevent posting.
 - [ ] A failed posting leaves no partial invoice or ledger effects.
 
-## 4. Customer accounts and receipts
+## 4. Customer accounts and opening balances
+
+### Opening balances
+
+- [ ] An opening balance can be recorded for a registered customer.
+- [ ] Opening balance amount must be positive.
+- [ ] A customer cannot have more than one opening balance entry.
+- [ ] Opening balance increases the customer's debt.
+- [ ] Opening balance does not create a sales invoice.
+- [ ] Opening balance does not increase sales totals.
+- [ ] Opening balance can be settled through normal receipts.
+- [ ] Opening balance date and note are persisted correctly.
+- [ ] Failed opening balance creation leaves no partial account entry.
+
+Example:
+- [ ] Opening balance 5,000 and receipt 1,500 result in debt 3,500.
+
+### Receipts
 
 - [ ] Customer balance is calculated from account entries.
 - [ ] Credit sale increases customer debt.
@@ -79,7 +95,7 @@ Use API integration tests for endpoint validation and HTTP response behavior.
 - [ ] Customer balance never becomes negative.
 
 Example:
-- [ ] Debt 1,000 and receipt 400 results in debt 600.
+- [ ] Debt 1,000 and receipt 400 result in debt 600.
 
 ## 5. Sales returns
 

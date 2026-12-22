@@ -62,6 +62,16 @@ The implementation status must be verified against the actual code before markin
 - No FIFO or invoice-level payment allocation is implemented.
 - Immediate sales do not create customer debt or customer ledger entries.
 
+#### Opening balances
+
+- Existing customer debts from before StorePilot are recorded as opening balances.
+- Each customer can have only one opening balance entry.
+- An opening balance is a debit account entry, not a sales invoice.
+- It does not create historical invoices or sales records.
+- Opening balances are included in the customer's current debt.
+- They can be settled using normal customer receipts.
+- An optional date and note may be recorded.
+
 ### 4.3 Sales returns
 
 - A return must reference its original posted sale invoice.
@@ -74,20 +84,31 @@ The implementation status must be verified against the actual code before markin
 - No customer credit balance is carried forward.
 - Anonymous returns are verified against the original invoice and refunded without creating a customer.
 
-## 5. Implementation order
+## 5. Data and calculation rules
+
+- Monetary values use C# decimal in the backend.
+- SQLite must not use REAL/FLOAT for financial values.
+- API monetary values are JSON numbers and frontend values use TypeScript number.
+- The backend is the authoritative source for all financial calculations.
+- Monetary values are handled to two decimal places using one consistent rounding policy.
+- Invoice item quantities use decimal to support fractional units.
+- Quantity precision and validation must be consistent across the backend, database, and frontend.
+
+## 6. Implementation order
 
 1. Complete and verify the local pilot release.
 2. Update and approve the business and database documentation.
 3. Implement sales invoices and their items.
-4. Implement customer account entries and independent receipts.
-5. Implement sales returns and immediate refunds.
-6. Implement customer account summaries and sales history.
-7. Add only the dashboard metrics supported by implemented workflows.
-8. Review backup, restore, and update behavior before wider client use.
+4. Implement customer account entries, including opening balances.
+5. Implement independent customer receipts.
+6. Implement sales returns and immediate refunds.
+7. Implement customer account summaries and sales history.
+8. Add only the dashboard metrics supported by implemented workflows.
+9. Review backup, restore, and update behavior before wider client use.
 
 Each feature should include backend validation, database constraints where appropriate, tests, and the necessary frontend workflow.
 
-## 6. Out of scope
+## 7. Out of scope
 
 The following features are not part of the current V2 implementation:
 
@@ -107,12 +128,12 @@ The following features are not part of the current V2 implementation:
 
 These features may be reconsidered only when a real business requirement justifies them.
 
-## 7. Integrity and delivery principles
+## 8. Integrity and delivery principles
 
 - Posted financial documents must preserve their history.
 - Corrections must use controlled business operations rather than silently editing posted records.
 - Every operation that changes a document and its financial effects must be atomic.
 - Use EF Core migrations for database schema changes.
-- Use precise money storage; do not use SQLite REAL/FLOAT for financial amounts.
+- Do not use SQLite REAL/FLOAT for financial amounts.
 - Do not introduce abstractions or tables before an implemented workflow needs them.
 - Keep the UI limited to workflows that are actually implemented.
