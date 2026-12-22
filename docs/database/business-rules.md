@@ -1,88 +1,159 @@
 # StorePilot V2 - Business Rules
 
-## 1. Reference data and people
+## 1. People and customers
 
-- Units, Groups, and PaymentMethods are seeded/read-only lookup data. No CRUD endpoints or management screens.
-- A referenced lookup record cannot be deleted.
-- People stores a required name and optional phone/address.
-- Name is required and unique.
-- Phone is optional and unique when provided.
-- Multiple people can have a null phone.
-- Normalize names and phone formatting before persistence.
-- Customers and Suppliers are role records linked to People. A person may have both roles.
+- People stores shared identity and contact information.
+- A Person may have a Customer role.
+- Customer records are not deleted when they have historical transactions.
+- Customer activation/deactivation controls whether the customer can be selected for new operations.
+- Existing historical invoices and returns remain accessible.
+- Do not introduce supplier workflows in the current scope.
 
-## 2. Sales
+## 2. Products
 
-- A sale may have no CustomerId only when it is fully paid at posting.
-- A credit sale requires a registered customer.
-- A registered customer may make a fully paid sale.
-- The sale records whether it was Immediate or Credit at the time it was posted; later payment must not rewrite that history.
-- In the first sales workflow, payment during sale creation is either the full amount or zero (credit). Partial payments are collected later.
-- A later CustomerReceipt belongs to a customer account, not to a particular invoice. It may be partial and must not exceed the customer's current debt.
-- No FIFO or invoice-level allocation in V2.
+- Every product requires a valid Unit and Group.
+- Product names and prices follow the existing product validation rules.
+- Product code is not used.
+- Inventory quantities are not tracked.
+- Inactive products cannot be added to newly posted invoices.
+- Historical invoice items preserve their original product and unit descriptions.
 
-## 3. Customer account
+## 3. Sales invoices
 
-Balance = total debit - total credit.
-- Debit increases what the customer owes the shop.
-- Credit reduces what the customer owes.
-- Credit sale: debit.
-- Full payment recorded at the time of a registered-customer sale: matching credit.
-- Later receipt: credit.
-- Return: credit only for the part applied to an existing customer debt.
-- Any return amount exceeding the debt is refunded immediately and recorded as a cash outflow; it is not recorded as a customer credit balance or a ledger debit/credit.
-- A sale to an anonymous buyer creates no customer ledger entries.
-- Do not allow direct manual CRUD of ledger entries. Business operations generate them.
+### 3.1 Draft
 
-## 4. Sales returns
+- A Draft invoice acts as a quotation.
+- It has no effect on customer debt.
+- It has no effect on receipts or refunds.
+- It can be edited.
+- It can be deleted.
+- It cannot be used as the source of a return.
 
-- Every return line must reference the exact original SaleInvoiceItem from which the product was sold.
-- One return document may contain items from more than one original invoice, so long as all source invoices belong to the same registered customer, or all are anonymous invoices. Do not mix different customers or anonymous and registered invoices in one return.
-- Customer identity is derived from the source invoices; it is not selected independently on the return.
-- Anonymous returns are verified against the original invoices, restore stock, and are refunded. Do not create a customer.
-- For a registered customer, apply the total return value against the customer's current account debt first. Refund only the excess immediately. If there is no debt, refund the full return value.
-- Example: debt 100 and return 30 => debt becomes 70, no cash refund. Debt 10 and return 30 => debt becomes zero and 20 is refunded. Debt zero and return 30 => refund 30.
-- Total returned quantity for each original invoice item cannot exceed its sold quantity after earlier returns.
-- Calculate each return line using the original line's stored price/discount values, not today's product price.
-- Return, stock, ledger, and refund/cash effects must succeed or fail together.
+### 3.2 Posted
 
-## 5. Purchases and supplier accounts
+- Posting makes the invoice final.
+- A posted invoice cannot be silently edited or deleted.
+- A posted invoice cannot be posted again.
+- Its items and financial values remain unchanged.
+- Corrections must use a controlled business operation.
 
-- Every purchase invoice requires a registered Supplier so purchase history and returns have a clear counterparty.
-- Purchase type is Immediate or Credit. An Immediate purchase is paid in full when recorded; a Credit purchase increases the amount owed to the supplier.
-- Immediate purchase records the purchase and its full payment in the same operation. Credit purchase creates supplier debt.
-- A purchase return must reference the original purchase invoice and item, and cannot exceed the remaining returnable quantity.
-- A purchase return reduces what the shop owes the supplier. If the return exceeds the current supplier payable, the difference remains as supplier credit for later purchases/payments.
-- Do not create a supplier cash refund workflow in the first purchasing step.
-- Supplier payments against outstanding debt are a separate later feature and must not be tied to one invoice.
-- Keep supplier account entries generated by purchase/return/payment operations; no direct CRUD.
+### 3.3 Immediate sale
 
-## 6. Inventory and cash
+- An Immediate sale must be fully paid when posted.
+- Partial payment during posting is not supported.
+- It may belong to a registered customer or an anonymous buyer.
+- It does not increase customer debt.
+- It does not create customer account ledger entries.
+- Its sale history remains available through the invoice.
 
-- Opening stock is entered through a controlled stock receipt/adjustment operation.
-- Purchases increase stock; sales decrease it; sales returns increase it; purchase returns decrease it.
-- Reject a sale or purchase return that would make stock negative.
-- Keep a stock movement history and update current quantity in the same database transaction.
-- CashTransactions records actual cash movement only. Credit documents do not create cash movement.
-- Non-cash methods do not affect the physical cash drawer.
-- Immediate cash sale/purchase and actual cash refunds/payments create the corresponding cash movement.
-- No unrestricted CRUD for stock or cash transactions.
+### 3.4 Credit sale
+
+- A Credit sale requires a registered customer.
+- It is fully unpaid when posted.
+- Partial payment during posting is not supported.
+- Posting creates a customer debit entry for the invoice total.
+- The invoice remains a Credit sale even after later receipts reduce the customer's debt.
+
+## 4. Customer account and receipts
+
+Customer balance:
+
+Balance = Total Debit - Total Credit
+
+- Debit increases the amount owed by the customer.
+- Credit reduces the amount owed by the customer.
+- A posted credit sale creates a debit.
+- A later customer receipt creates a credit.
+- A return creates a credit only for the amount applied against existing debt.
+- Immediate sales do not create customer account entries.
+- Anonymous sales do not create customer account entries.
+
+### Receipts
+
+- A receipt belongs to a customer, not to a specific invoice.
+- Partial receipts are allowed.
+- A receipt may settle part or all of the current debt.
+- A receipt cannot exceed the customer's current debt.
+- A receipt cannot create a negative customer balance.
+- Do not allocate receipts to invoices.
+- Do not use FIFO.
+- Do not change the original sale type when a receipt is recorded.
+
+Example:
+
+- Customer debt: 1,000
+- Receipt: 400
+- Remaining debt: 600
+
+## 5. Sales returns
+
+- A return must reference an original Posted sale invoice.
+- Every return item must reference an item on that invoice.
+- The first version supports one original invoice per return.
+- A return cannot include items from unrelated invoices.
+- A return cannot exceed the remaining returnable quantity.
+- Previous returns must be considered when validating a new return.
+- Return values use the original invoice item price.
+- Current product prices must not affect historical return calculations.
+- A return cannot be posted more than once.
+- Draft invoices cannot be returned.
+
+### Registered customer
+
+Apply the return amount against the customer's current debt first.
+
+If the return is greater than the current debt, refund the excess immediately.
+
+Examples:
+
+- Debt 100, return 30: debt becomes 70; refund 0.
+- Debt 10, return 30: debt becomes 0; refund 20.
+- Debt 0, return 30: debt remains 0; refund 30.
+
+The return must never create a customer credit balance.
+
+### Anonymous customer
+
+- The original invoice must be available.
+- The return must reference an item on that invoice.
+- Refund the return amount.
+- Do not create a customer record.
+- Do not create customer ledger entries.
+
+## 6. Refunds
+
+- Any return amount not applied against customer debt is refunded immediately.
+- Store the actual refund amount on the return.
+- Store the refund method if the existing payment method lookup supports it.
+- Do not keep an excess amount as a customer balance.
+- Do not create a general cash management system as part of the refund workflow.
 
 ## 7. Document and data integrity
 
-- Posted documents cannot be silently edited or deleted. Use a controlled return/cancellation/reversal with a reason.
-- Prevent duplicate posting and duplicate return processing.
-- Preserve product name, code, unit, and price snapshots on document items.
-- Use restrictive foreign keys for historical references.
-- Do not store customer/supplier balances or sales totals as editable source-of-truth fields.
-- Financial amounts must not use SQLite REAL/FLOAT. Use one consistent precise money representation and rounding policy; choose the implementation before financial features are coded.
-- Use database constraints and application validation for positive quantities/amounts, valid sale types, and valid document relationships.
-- Use one database transaction for each operation that changes a document, stock, account, or cash balance.
+- Posted documents are immutable.
+- Draft documents may be edited or deleted.
+- Prevent duplicate posting.
+- Prevent duplicate return processing.
+- Preserve original invoice item values.
+- Use restrictive foreign keys for historical records.
+- Do not expose direct CRUD for customer ledger entries.
+- Do not store customer debt as an editable total.
+- Financial values must not use SQLite REAL/FLOAT.
+- Use one consistent money representation and rounding policy.
+- Validate business rules in the application and enforce database constraints where appropriate.
+- Every operation that changes a document and its financial effects must be atomic.
 
-## 8. Not part of the first implementation
+## 8. Explicitly excluded rules
 
-- Customer or supplier allocation of receipts/payments to individual invoices.
-- FIFO allocation, negative customer balances, and automatic carry-forward customer credits.
-- Supplier cash-refund workflow for returns exceeding supplier debt.
+The current version does not support:
+
+- Inventory tracking or negative stock validation.
+- Purchases and supplier accounts.
+- Supplier payments or supplier refunds.
+- Cash drawer management.
+- Partial payment when posting a sale invoice.
+- Invoice-level receipt allocation.
+- FIFO.
+- Customer credit balances.
 - Returns without an original invoice.
-- Multi-currency, tax accounting, or a full general ledger.
+- Multi-currency or full accounting.

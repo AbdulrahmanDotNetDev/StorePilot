@@ -1,85 +1,118 @@
 # StorePilot V2 - Product Scope
 
-## 1. Goal and deployment
+## 1. Goal
 
-StorePilot V2 is a local management system for one shop:
-- ASP.NET Core API, React + TypeScript UI, and one local SQLite database.
-- Desktop hosting through WebView is planned.
-- No cloud sync, branches, warehouses, user permissions, or full accounting in this version.
+StorePilot V2 is a local management system for a single retail shop.
 
-Deliver the shop's daily workflows in small, testable steps. Do not build abstractions or reports before a real workflow needs them.
+The application helps the shop manage:
+- Products and reference data.
+- People and customer information.
+- Sales invoices and quotations.
+- Customer debts and collections.
+- Sales returns and refunds.
+- Basic operational summaries.
 
-## 2. V2 implementation order
+## 2. Application boundaries
 
-1. **Reference data:** make Units and Groups read-only lookup data; add read-only PaymentMethods and seed the values actually used by the shop. Remove management actions that no longer have a purpose.
-2. **People and roles:** retain People; add Customer and Supplier roles. A person may have either or both roles.
-3. **Products:** catalog, prices, units/groups, active state, and current stock.
-4. **Opening stock and inventory history:** record opening quantities and stock movements; do not allow negative stock.
-5. **Purchases and suppliers (simple first version):** record purchase invoices and items to increase stock; support cash purchases and credit purchases. Credit purchases require a supplier and create a supplier balance. Add purchase returns linked to original purchase items.
-6. **Customers and sales:** anonymous fully-paid sales, registered customer cash sales, and credit sales.
-7. **Customer accounts:** independent receipts and customer statements; no invoice allocation or FIFO.
-8. **Sales returns:** link to original sale items, restore stock, offset customer debt first, and refund any excess.
-9. **Supplier payments and cash overview:** add independent supplier debt payments after purchase and return workflows are stable.
-10. **Dashboard and quotations:** replace placeholder/reference-data counts with useful operational metrics once real sales and stock data exist. Add saved quotations only if the shop confirms they are needed.
+- Backend: ASP.NET Core Web API.
+- Frontend: React and TypeScript.
+- Database: SQLite stored locally on the shop computer.
+- One shop and one local database.
+- No cloud synchronization or multi-branch support.
+- No user accounts, roles, or permission system in this version.
+- No inventory quantities or warehouse management.
+- No full accounting system or general ledger.
 
-The order is intentional: Units and Groups are the next feature, followed by People/Customers and Products. Purchase foundations are included in V2 so stock can be replenished after opening quantities; supplier debt settlement can follow later.
+The application must remain simple and suitable for the shop's actual daily workflow.
 
-## 3. Included workflows
+## 3. Current implemented features
 
-### Reference data
-- Units, Groups, and PaymentMethods are database lookup tables.
-- They are read-only in the UI and API; no create, edit, or delete endpoints.
-- Seed shop-required values. Do not hard-code shop-specific units or groups as enums.
-- Do not delete a lookup value referenced by historical data.
+- System setup and shop information.
+- Read-only Units and Groups.
+- People and customer management.
+- Product catalog management.
+- Local application publishing and installation.
 
-### People
-- People stores shared name and optional contact details.
-- Customers and Suppliers identify the person's role.
-- A person may be both a customer and supplier.
-- Name is required and unique.
-- Phone is optional and unique when provided.
-- Multiple people can have a null phone.
-- Normalize names and phone formatting before persistence.
+The implementation status must be verified against the actual code before marking any feature complete.
 
-### Sales and customer accounts
-- Anonymous sales are fully paid and have no customer account.
+## 4. Planned business workflows
+
+### 4.1 Sales invoices
+
+- A sale is recorded using one SaleInvoice document.
+- A Draft invoice acts as a quotation and has no financial effect.
+- A Draft can be edited or deleted.
+- A Posted invoice is final and cannot be edited or deleted.
+- A posted invoice preserves product name, unit, quantity, and price snapshots.
+- Sale type is either Immediate or Credit.
+- Immediate sales are fully paid when posted.
+- Credit sales are fully unpaid when posted.
+- Partial payment during invoice posting is not supported.
 - Credit sales require a registered customer.
-- A registered customer may also make a fully paid sale.
-- Payments made at sale time are recorded with that sale; later debt collections are independent receipts and do not select an invoice.
-- No partial payment during sale creation in the first workflow; later receipts may be partial.
-- Customer balance is derived from its account entries, not stored as an independently editable total.
+- Immediate sales may be anonymous or associated with a registered customer.
 
-### Returns
-- Every return line references its original invoice item.
-- One return may combine items from several invoices belonging to the same registered customer, or several anonymous invoices; do not mix different customers or anonymous and registered invoices.
-- The original invoice determines customer identity; do not create a customer for an anonymous return.
-- A registered customer's return reduces their outstanding debt first. Any amount left after the debt reaches zero is refunded immediately.
-- If the customer has no debt, refund the full return value immediately.
-- An anonymous return is verified using the original invoice and refunded; no customer is created.
-- Do not allow returned quantity to exceed the remaining returnable quantity for each original invoice item.
+### 4.2 Customer accounts
 
-### Purchases and suppliers
-- Purchase invoices and their items increase stock.
-- A credit purchase requires a supplier and increases the amount owed to that supplier.
-- A cash purchase is paid in full at entry in the initial workflow.
-- Purchase returns reference the original purchase invoice items, restore the supplier account appropriately, and increase/decrease stock as applicable.
-- Supplier debt payments are a later step; do not block recording purchases while that feature is pending.
-- Supplier refunds and complex supplier-credit settlement are not part of the first purchasing step.
+- Customer debt is calculated from account entries.
+- A credit sale increases customer debt.
+- A later receipt reduces customer debt.
+- Receipts belong to the customer account, not to a specific invoice.
+- Partial receipts are allowed.
+- A receipt cannot exceed the customer's current debt.
+- No FIFO or invoice-level payment allocation is implemented.
+- Immediate sales do not create customer debt or customer ledger entries.
 
-## 4. Deferred or conditional
+### 4.3 Sales returns
 
-- Supplier payment and advanced supplier account settlement.
-- Per-invoice customer payment allocation, FIFO, and invoice-level outstanding balances.
-- Multiple warehouses/branches and cloud synchronization.
-- User accounts, permissions, and advanced financial accounts.
-- Full accounting, tax, and advanced analytics.
-- Saved quotations unless the shop confirms a need; a print preview without saving may be enough.
-- Complex purchase order workflows and supplier price lists.
+- A return must reference its original posted sale invoice.
+- Each returned item must reference an item from that invoice.
+- A return cannot exceed the remaining returnable quantity.
+- Return values use the original invoice item price.
+- The first version supports one original invoice per return document.
+- A return may apply against the registered customer's current debt.
+- Any amount exceeding the customer's debt is refunded immediately.
+- No customer credit balance is carried forward.
+- Anonymous returns are verified against the original invoice and refunded without creating a customer.
 
-## 5. Delivery rules
+## 5. Implementation order
 
-- Keep posted documents and their history; correct them through a controlled return, cancellation, or reversal.
-- Commit document, stock, account, and cash effects in one database transaction.
-- Use EF Core migrations for schema changes.
-- Add tests for business rules and database constraints before expanding the UI.
-- Do not redesign the dashboard around guessed metrics. Remove reference-data counts when updating it and add useful operational metrics after sales and inventory workflows exist.
+1. Complete and verify the local pilot release.
+2. Update and approve the business and database documentation.
+3. Implement sales invoices and their items.
+4. Implement customer account entries and independent receipts.
+5. Implement sales returns and immediate refunds.
+6. Implement customer account summaries and sales history.
+7. Add only the dashboard metrics supported by implemented workflows.
+8. Review backup, restore, and update behavior before wider client use.
+
+Each feature should include backend validation, database constraints where appropriate, tests, and the necessary frontend workflow.
+
+## 6. Out of scope
+
+The following features are not part of the current V2 implementation:
+
+- Inventory quantities and stock movement history.
+- Warehouses and multiple branches.
+- Purchase invoices and purchase returns.
+- Supplier financial accounts and supplier payments.
+- Cash drawer management and general cash transactions.
+- Invoice-level customer payment allocation.
+- FIFO debt settlement.
+- Customer credit balances and carried-forward refunds.
+- Full accounting, taxes, and multi-currency.
+- Cloud synchronization and multi-user permissions.
+- Automatic updates.
+- Advanced analytics and reporting.
+- Saved quotations as a separate document type.
+
+These features may be reconsidered only when a real business requirement justifies them.
+
+## 7. Integrity and delivery principles
+
+- Posted financial documents must preserve their history.
+- Corrections must use controlled business operations rather than silently editing posted records.
+- Every operation that changes a document and its financial effects must be atomic.
+- Use EF Core migrations for database schema changes.
+- Use precise money storage; do not use SQLite REAL/FLOAT for financial amounts.
+- Do not introduce abstractions or tables before an implemented workflow needs them.
+- Keep the UI limited to workflows that are actually implemented.
