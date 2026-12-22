@@ -1,6 +1,7 @@
 # StorePilot V2 - Database Design
 
 This document describes the intended database structure.
+
 It is an implementation guide, not a requirement to create all future tables in one migration.
 
 Add tables when their feature is implemented.
@@ -31,31 +32,28 @@ Seeded and read-only.
 Shared identity and contact information.
 
 ### Customers
-- Id
 - PersonId
 - IsActive
 - CreatedAt
 
 A customer role linked to a Person.
 
-A Person may have a Customer role without requiring a Supplier role.
-
 Do not introduce supplier functionality in the current scope.
 
 ## 2. Products
 
 ### Products
+
 - Id
 - Name
 - SalePrice
-- PurchasePrice (retain only if it is still required by the existing product workflow)
 - UnitId
 - GroupId
 - IsActive
 - CreatedAt
 - Notes?
 
-There are no inventory quantity fields.
+There are no inventory quantity fields or product codes.
 
 Do not add:
 - CurrentQuantity
@@ -63,6 +61,7 @@ Do not add:
 - ProductCode
 - WarehouseId
 - Stock movement fields
+- PurchasePrice
 
 Products referenced by posted documents must remain available for historical display.
 
@@ -77,7 +76,7 @@ Suggested fields:
 - Id
 - InvoiceNumber
 - InvoiceDate
-- CustomerId? 
+- CustomerId?
 - SaleType
 - Status
 - TotalAmount
@@ -117,6 +116,8 @@ Suggested fields:
 
 The item stores historical values so that later product edits do not change the original invoice.
 
+Quantity must support fractional values when the selected unit requires them.
+
 Validate:
 - Quantity > 0.
 - UnitPrice >= 0.
@@ -134,14 +135,26 @@ Suggested fields:
 - Id
 - CustomerId
 - EntryDate
+- EntryType
 - DebitAmount
 - CreditAmount
 - Description
-- SaleInvoiceId? 
+- SaleInvoiceId?
 - CustomerReceiptId?
 - SaleReturnId?
 
-Each entry must have exactly one valid source relationship.
+EntryType:
+- OpeningBalance
+- CreditSale
+- Receipt
+- ReturnDebtApplied
+
+Each entry must follow its source rules:
+
+- OpeningBalance: no document source; one opening entry per customer.
+- CreditSale: references its posted sale invoice.
+- Receipt: references its customer receipt.
+- ReturnDebtApplied: references its sale return.
 
 Do not use SourceType + SourceId as the only relationship when it removes foreign-key integrity.
 
@@ -153,11 +166,26 @@ Balance:
 
 Balance = SUM(DebitAmount) - SUM(CreditAmount)
 
-Only credit sales, customer receipts, and the debt-applied part of returns affect this ledger.
+Only opening balances, credit sales, customer receipts, and the debt-applied part of returns affect this ledger.
 
 Immediate sales do not create customer account entries.
 
 Do not expose direct CRUD endpoints for ledger entries.
+
+### Opening balance
+
+The opening balance represents debt that existed before StorePilot began recording the customer's transactions.
+
+Rules:
+- One opening balance entry per customer.
+- It is a debit entry.
+- It does not reference an old sale invoice.
+- It must be greater than zero.
+- It can include an effective date and optional notes.
+- It cannot be duplicated or silently edited after creation.
+- It participates in the normal customer balance calculation.
+
+Do not recreate historical invoices merely to represent existing debt.
 
 ### CustomerReceipts
 
@@ -178,7 +206,7 @@ A receipt:
 - Must not exceed the customer's current debt.
 - Creates one customer account credit entry.
 
-Payment method may be recorded for receipt history if the existing reference data supports it. This does not introduce cash drawer management.
+Payment method may be recorded for receipt history if the application provides the required lookup data. This does not introduce cash drawer management.
 
 ## 5. Sales returns
 
@@ -232,7 +260,7 @@ No stock movement is created.
 
 ## 6. Payment methods
 
-The existing read-only PaymentMethods lookup may be reused if it is already part of the application and contains the methods actually used by the shop.
+Reuse existing read-only PaymentMethods data if it is implemented and contains the methods actually used by the shop.
 
 Do not introduce:
 - CashTransactions
@@ -244,15 +272,17 @@ A payment method stored on a sale, receipt, or refund is historical information 
 
 ## 7. Money representation
 
-Do not use SQLite REAL/FLOAT for financial values.
+Use the existing application's money representation consistently.
 
-Use a consistent integer representation in the database:
-- Store EGP values as integer piastres.
-- Convert to and from the application's currency representation at the application boundary.
-- Apply one documented rounding policy.
-- Ensure all calculations use the same representation.
+- Use C# decimal for financial values.
+- Keep SQLite storage compatible with the existing EF Core SQLite decimal mapping.
+- Do not use SQLite REAL/FLOAT for financial values.
+- Use a consistent two-decimal currency precision.
+- Define and apply one rounding policy.
+- Calculate authoritative invoice totals and financial effects in the backend.
+- Do not trust client-calculated totals as the final persisted values.
 
-Before migration, inspect the existing Product price mappings and any existing data to avoid silently changing stored values.
+Do not introduce a new integer-piastre conversion layer unless a demonstrated requirement justifies changing the current representation.
 
 ## 8. Constraints and integrity
 
@@ -266,6 +296,7 @@ Before migration, inspect the existing Product price mappings and any existing d
 - Prevent cumulative returned quantity from exceeding the sold quantity.
 - Prevent a customer receipt from exceeding current debt.
 - Prevent customer account balance from becoming negative.
+- Prevent more than one opening balance entry for a customer.
 - Do not store customer debt as an independently editable field.
 
 All operations that affect documents and customer account entries must run in one database transaction.

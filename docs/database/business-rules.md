@@ -17,6 +17,7 @@
 - Inventory quantities are not tracked.
 - Inactive products cannot be added to newly posted invoices.
 - Historical invoice items preserve their original product and unit descriptions.
+- Invoice item quantities support fractional values when required by the product unit.
 
 ## 3. Sales invoices
 
@@ -54,7 +55,7 @@
 - Posting creates a customer debit entry for the invoice total.
 - The invoice remains a Credit sale even after later receipts reduce the customer's debt.
 
-## 4. Customer account and receipts
+## 4. Customer account
 
 Customer balance:
 
@@ -62,13 +63,37 @@ Balance = Total Debit - Total Credit
 
 - Debit increases the amount owed by the customer.
 - Credit reduces the amount owed by the customer.
+- An opening balance creates a debit.
 - A posted credit sale creates a debit.
 - A later customer receipt creates a credit.
 - A return creates a credit only for the amount applied against existing debt.
 - Immediate sales do not create customer account entries.
 - Anonymous sales do not create customer account entries.
 
-### Receipts
+### 4.1 Opening balances
+
+An opening balance represents a customer's debt that existed before StorePilot began recording transactions.
+
+- It is entered once for each customer.
+- It is a debit entry in the customer account.
+- It does not require creating historical invoices.
+- It does not require recreating the original sales or their items.
+- It may include an effective date and optional notes.
+- It must be greater than zero.
+- It cannot be duplicated.
+- It cannot be silently edited or deleted after creation.
+- It participates in the customer's current debt calculation.
+- Later receipts and qualifying returns reduce it through the normal account rules.
+
+Example:
+
+- Opening balance: 5,000
+- Later receipt: 1,500
+- Remaining debt: 3,500
+
+The opening balance is not a sale and must not appear in sales totals or invoice history.
+
+### 4.2 Receipts
 
 - A receipt belongs to a customer, not to a specific invoice.
 - Partial receipts are allowed.
@@ -112,6 +137,8 @@ Examples:
 
 The return must never create a customer credit balance.
 
+An opening balance is part of the current debt, so a return from an eligible original invoice can reduce that debt under the same rule.
+
 ### Anonymous customer
 
 - The original invoice must be available.
@@ -135,11 +162,12 @@ The return must never create a customer credit balance.
 - Prevent duplicate posting.
 - Prevent duplicate return processing.
 - Preserve original invoice item values.
-- Use restrictive foreign keys for historical records.
+- Use restrictive foreign keys for historical references.
 - Do not expose direct CRUD for customer ledger entries.
 - Do not store customer debt as an editable total.
 - Financial values must not use SQLite REAL/FLOAT.
-- Use one consistent money representation and rounding policy.
+- Use C# decimal and the existing SQLite-compatible storage representation.
+- Use one consistent currency precision and rounding policy.
 - Validate business rules in the application and enforce database constraints where appropriate.
 - Every operation that changes a document and its financial effects must be atomic.
 
