@@ -51,7 +51,6 @@ const person: Person = {
     isActive: true,
     createdAtUtc: '2026-12-01T10:00:00Z',
   },
-  supplier: null,
 }
 
 const people: PagedResult<PersonListItem> = {
@@ -61,7 +60,6 @@ const people: PagedResult<PersonListItem> = {
       name: 'أحمد محمد',
       phone: '01000000000',
       customer: { isActive: true },
-      supplier: null,
     },
   ],
   pageNumber: 1,
@@ -174,7 +172,6 @@ describe('PeoplePage', () => {
         address: null,
         notes: null,
         isCustomer: true,
-        isSupplier: false,
       })
     })
 
@@ -185,52 +182,5 @@ describe('PeoplePage', () => {
     expect(
       screen.queryByText('إضافة شخص جديد'),
     ).not.toBeInTheDocument()
-  })
-
-  it('loads a person, updates their data and changes roles', async () => {
-    const user = userEvent.setup()
-
-    render(<PeoplePage />)
-
-    await user.click(
-      screen.getByRole('button', { name: 'تعديل' }),
-    )
-
-    expect(mockedGetPerson).toHaveBeenCalledWith(1)
-
-    expect(
-      await screen.findByDisplayValue('أحمد محمد'),
-    ).toBeInTheDocument()
-
-    const nameInput = screen.getByLabelText('الاسم *')
-
-    await user.clear(nameInput)
-    await user.type(nameInput, 'أحمد علي')
-
-    await user.click(
-      screen.getByRole('checkbox', { name: 'مورد' }),
-    )
-
-    await user.click(
-      screen.getByRole('button', { name: 'حفظ التعديلات' }),
-    )
-
-    await waitFor(() => {
-      expect(mockedUpdatePerson).toHaveBeenCalledWith(1, {
-        name: 'أحمد علي',
-        phone: '01000000000',
-        address: 'القاهرة',
-        notes: null,
-      })
-    })
-
-    expect(mockedSetPersonRoles).toHaveBeenCalledWith(1, {
-      isCustomer: true,
-      isSupplier: true,
-    })
-
-    await waitFor(() => {
-      expect(retry).toHaveBeenCalled()
-    })
   })
 })

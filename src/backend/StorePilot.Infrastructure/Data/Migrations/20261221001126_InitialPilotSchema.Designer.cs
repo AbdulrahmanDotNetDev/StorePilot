@@ -11,8 +11,8 @@ using StorePilot.Infrastructure.Data;
 namespace StorePilot.Infrastructure.Data.Migrations
 {
     [DbContext(typeof(StorePilotDbContext))]
-    [Migration("20261216233118_RemoveProductCode")]
-    partial class RemoveProductCode
+    [Migration("20261221001126_InitialPilotSchema")]
+    partial class InitialPilotSchema
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -36,10 +36,6 @@ namespace StorePilot.Infrastructure.Data.Migrations
                         .HasDefaultValue(true);
 
                     b.HasKey("PersonId");
-
-                    b.HasIndex("PersonId")
-                        .IsUnique()
-                        .HasDatabaseName("UQ_Customers_PersonId");
 
                     b.ToTable("Customers", (string)null);
                 });
@@ -113,12 +109,6 @@ namespace StorePilot.Infrastructure.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
-                    b.Property<decimal>("PurchasePrice")
-                        .ValueGeneratedOnAdd()
-                        .HasPrecision(18, 2)
-                        .HasColumnType("TEXT")
-                        .HasDefaultValue(0m);
-
                     b.Property<decimal>("SalePrice")
                         .ValueGeneratedOnAdd()
                         .HasPrecision(18, 2)
@@ -159,30 +149,6 @@ namespace StorePilot.Infrastructure.Data.Migrations
                         .HasDatabaseName("UQ_Groups_Name");
 
                     b.ToTable("Groups", (string)null);
-                });
-
-            modelBuilder.Entity("StorePilot.Domain.Entities.Supplier", b =>
-                {
-                    b.Property<int>("PersonId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("TEXT")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
-
-                    b.Property<bool>("IsActive")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER")
-                        .HasDefaultValue(true);
-
-                    b.HasKey("PersonId");
-
-                    b.HasIndex("PersonId")
-                        .IsUnique()
-                        .HasDatabaseName("UQ_Suppliers_PersonId");
-
-                    b.ToTable("Suppliers", (string)null);
                 });
 
             modelBuilder.Entity("StorePilot.Domain.Entities.Unit", b =>
@@ -235,22 +201,9 @@ namespace StorePilot.Infrastructure.Data.Migrations
                     b.Navigation("Unit");
                 });
 
-            modelBuilder.Entity("StorePilot.Domain.Entities.Supplier", b =>
-                {
-                    b.HasOne("StorePilot.Domain.Entities.Person", "Person")
-                        .WithOne("Supplier")
-                        .HasForeignKey("StorePilot.Domain.Entities.Supplier", "PersonId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Person");
-                });
-
             modelBuilder.Entity("StorePilot.Domain.Entities.Person", b =>
                 {
                     b.Navigation("Customer");
-
-                    b.Navigation("Supplier");
                 });
 
             modelBuilder.Entity("StorePilot.Domain.Entities.ProductGroup", b =>

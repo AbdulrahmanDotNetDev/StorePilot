@@ -1,4 +1,4 @@
-export type PersonRoleFilter = 'All' | 'Customers' | 'Suppliers'
+export type PersonRoleFilter = 'All' | 'Customers'
 
 export interface PersonRoleSummary {
   isActive: boolean
@@ -14,7 +14,6 @@ export interface PersonListItem {
   name: string
   phone: string | null
   customer: PersonRoleSummary | null
-  supplier: PersonRoleSummary | null
 }
 
 export interface Person {
@@ -25,7 +24,6 @@ export interface Person {
   createdAtUtc: string
   notes: string | null
   customer: PersonRole | null
-  supplier: PersonRole | null
 }
 
 export interface PagedResult<T> {
@@ -44,7 +42,6 @@ export interface CreatePersonRequest {
   address: string | null
   notes: string | null
   isCustomer: boolean
-  isSupplier: boolean
 }
 
 export interface UpdatePersonRequest {
@@ -56,7 +53,6 @@ export interface UpdatePersonRequest {
 
 export interface SetPersonRolesRequest {
   isCustomer: boolean
-  isSupplier: boolean
 }
 
 export interface GetPeopleParams {

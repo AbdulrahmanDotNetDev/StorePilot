@@ -44,10 +44,5 @@ internal sealed class PersonConfiguration : IEntityTypeConfiguration<Person>
             .WithOne(customer => customer.Person)
             .HasForeignKey<Customer>(customer => customer.PersonId)
             .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(person => person.Supplier)
-            .WithOne(supplier => supplier.Person)
-            .HasForeignKey<Supplier>(supplier => supplier.PersonId)
-            .OnDelete(DeleteBehavior.Restrict);
     }
 }

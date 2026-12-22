@@ -22,9 +22,5 @@ internal sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.Property(customer => customer.IsActive)
             .IsRequired()
             .HasDefaultValue(true);
-
-        builder.HasIndex(customer => customer.PersonId)
-            .IsUnique()
-            .HasDatabaseName("UQ_Customers_PersonId");
     }
 }

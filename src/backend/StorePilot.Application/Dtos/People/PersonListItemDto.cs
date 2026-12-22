@@ -4,5 +4,4 @@ public sealed record PersonListItemDto(
     int Id,
     string Name,
     string? Phone,
-    PersonRoleSummaryDto? Customer,
-    PersonRoleSummaryDto? Supplier);
+    PersonRoleSummaryDto? Customer);

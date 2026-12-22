@@ -17,7 +17,7 @@ export function getProducts(
 ): Promise<PagedResult<ProductListItem>> {
   const query = new URLSearchParams()
 
-  if (params.name) query.set('search', params.name)
+  if (params.name) query.set('name', params.name)
 
   if (params.groupId !== undefined) {
     query.set('groupId', String(params.groupId))

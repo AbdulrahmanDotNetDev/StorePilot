@@ -32,10 +32,9 @@ interface PeoplePageProps {
 type RoleStatusFilter = 'All' | 'Active' | 'Inactive'
 
 function getRoleLabel(
-  role: 'customer' | 'supplier',
   isActive: boolean,
 ) {
-  const name = role === 'customer' ? 'عميل' : 'مورد'
+  const name = 'عميل'
 
   return (
     <span
@@ -78,10 +77,8 @@ function PeoplePage({
 
   const pageTitle =
     roleFilter === 'Customers'
-      ? 'العملاء'
-      : roleFilter === 'Suppliers'
-        ? 'الموردون'
-        : 'الأشخاص'
+      ? 'العملاء' 
+      : 'الأشخاص'
 
   function handleSearch(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -140,8 +137,7 @@ function PeoplePage({
         await createPerson(request)
       } else {
         const rolesChanged =
-            values.isCustomer !== (editingPerson.customer?.isActive ?? false) ||
-            values.isSupplier !== (editingPerson.supplier?.isActive ?? false)
+            values.isCustomer !== (editingPerson.customer?.isActive ?? false)
 
         await updatePerson(editingPerson.id, {
             name: values.name,
@@ -152,8 +148,7 @@ function PeoplePage({
 
         if (rolesChanged) {
             await setPersonRoles(editingPerson.id, {
-                isCustomer: values.isCustomer,
-                isSupplier: values.isSupplier,
+                isCustomer: values.isCustomer
             })
         }
       }
@@ -173,7 +168,7 @@ function PeoplePage({
   return (
     <AppLayout
       title={pageTitle}
-      description="عرض وإدارة بيانات الأشخاص العملاء والموردين."
+      description="عرض وإدارة بيانات الأشخاص والعملاء."
     >
       <section className="people">
         <div className="people__page-actions">
@@ -205,16 +200,14 @@ function PeoplePage({
                             phone: editingPerson.phone ?? '',
                             address: editingPerson.address ?? '',
                             notes: editingPerson.notes ?? '',
-                            isCustomer: editingPerson.customer?.isActive ?? false,
-                            isSupplier: editingPerson.supplier?.isActive ?? false,
+                            isCustomer: editingPerson.customer?.isActive ?? false
                           }
                         : {
                             name: '',
                             phone: '',
                             address: '',
                             notes: '',
-                            isCustomer: initialRoleFilter === 'Customers',
-                            isSupplier: initialRoleFilter === 'Suppliers',
+                            isCustomer: initialRoleFilter === 'Customers'
                           }
                     }
                     submitLabel={editingPerson ? 'حفظ التعديلات' : 'إضافة'}
@@ -257,7 +250,6 @@ function PeoplePage({
               >
                 <option value="All">كل الأشخاص</option>
                 <option value="Customers">العملاء</option>
-                <option value="Suppliers">الموردون</option>
               </select>
             </label>
 
@@ -311,7 +303,6 @@ function PeoplePage({
                       <th>الاسم</th>
                       <th>رقم الهاتف</th>
                       <th>دور العميل</th>
-                      <th>دور المورد</th>
                       <th>الإجراءات</th>
                     </tr>
                   </thead>
@@ -324,16 +315,7 @@ function PeoplePage({
                         <td>
                           {person.customer
                             ? getRoleLabel(
-                                'customer',
                                 person.customer.isActive,
-                              )
-                            : '—'}
-                        </td>
-                        <td>
-                          {person.supplier
-                            ? getRoleLabel(
-                                'supplier',
-                                person.supplier.isActive,
                               )
                             : '—'}
                         </td>

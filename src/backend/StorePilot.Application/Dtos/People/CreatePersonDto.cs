@@ -6,5 +6,4 @@ public sealed record CreatePersonDto(
     string? Phone,
     string? Address,
     string? Notes,
-    bool IsCustomer = false,
-    bool IsSupplier = false);
+    bool IsCustomer = false);

@@ -8,7 +8,6 @@ import type {
 export interface ProductFormValues {
   name: string
   salePrice: string
-  purchasePrice: string
   unitId: number
   groupId: number
   notes: string
@@ -74,21 +73,6 @@ function ProductForm({
             value={values.salePrice}
             onChange={event =>
               setValues({ ...values, salePrice: event.target.value })
-            }
-            required
-          />
-        </div>
-
-        <div className="product-form__field">
-          <label htmlFor="product-purchase-price">سعر الشراء *</label>
-          <input
-            id="product-purchase-price"
-            type="number"
-            min="0"
-            step="0.01"
-            value={values.purchasePrice}
-            onChange={event =>
-              setValues({ ...values, purchasePrice: event.target.value })
             }
             required
           />

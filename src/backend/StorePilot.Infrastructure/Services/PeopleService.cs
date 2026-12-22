@@ -34,7 +34,6 @@ public sealed class PeopleService(
         var query = dbContext.People
             .AsNoTracking()
             .Include(person => person.Customer)
-            .Include(person => person.Supplier)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(search))
@@ -50,7 +49,6 @@ public sealed class PeopleService(
         query = roleFilter switch
         {
             PersonRoleFilter.Customers => query.Where(person => person.Customer != null),
-            PersonRoleFilter.Suppliers => query.Where(person => person.Supplier != null),
             _ => query
         };
 
@@ -61,12 +59,8 @@ public sealed class PeopleService(
                 PersonRoleFilter.Customers =>
                     query.Where(person =>
                         person.Customer != null && person.Customer.IsActive == isRoleActive.Value),
-                PersonRoleFilter.Suppliers =>
-                    query.Where(person =>
-                        person.Supplier != null && person.Supplier.IsActive == isRoleActive.Value),
                 _ => query.Where(person =>
-                    (person.Customer != null && person.Customer.IsActive == isRoleActive.Value) ||
-                    (person.Supplier != null && person.Supplier.IsActive == isRoleActive.Value))
+                    (person.Customer != null && person.Customer.IsActive == isRoleActive.Value))
             };
         }
 
@@ -101,10 +95,7 @@ public sealed class PeopleService(
                 person.Phone,
                 person.Customer == null
                     ? null
-                    : new PersonRoleSummaryDto(person.Customer.IsActive),
-                person.Supplier == null
-                    ? null
-                    : new PersonRoleSummaryDto(person.Supplier.IsActive)))
+                    : new PersonRoleSummaryDto(person.Customer.IsActive)))
             .ToListAsync(cancellationToken);
 
         return new PagedResult<PersonListItemDto>(
@@ -144,9 +135,6 @@ public sealed class PeopleService(
 
         if (dto.IsCustomer)
             person.Customer = new Customer();
-
-        if (dto.IsSupplier)
-            person.Supplier = new Supplier();
 
         dbContext.People.Add(person);
 
@@ -205,14 +193,6 @@ public sealed class PeopleService(
         else if (person.Customer is not null)
             person.Customer.IsActive = false;
 
-        if (dto.IsSupplier)
-        {
-            person.Supplier ??= new Supplier();
-            person.Supplier.IsActive = true;
-        }
-        else if (person.Supplier is not null)
-            person.Supplier.IsActive = false;
-
         await SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Updated roles for person with ID {PersonId}.", person.Id);
@@ -223,8 +203,7 @@ public sealed class PeopleService(
     private IQueryable<Person> GetPersonQuery(bool tracking)
     {
         var query = dbContext.People
-            .Include(person => person.Customer)
-            .Include(person => person.Supplier);
+            .Include(person => person.Customer);
 
         return tracking ? query : query.AsNoTracking();
     }
@@ -296,11 +275,6 @@ public sealed class PeopleService(
                 ? null
                 : new PersonRoleDto(
                     person.Customer.IsActive,
-                    person.Customer.CreatedAtUtc),
-            person.Supplier is null
-                ? null
-                : new PersonRoleDto(
-                    person.Supplier.IsActive,
-                    person.Supplier.CreatedAtUtc));
+                    person.Customer.CreatedAtUtc));
     }
 }

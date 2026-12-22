@@ -19,10 +19,6 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasPrecision(18, 2)
             .HasDefaultValue(0);
 
-        builder.Property(p => p.PurchasePrice)
-            .HasPrecision(18, 2)
-            .HasDefaultValue(0);
-
         builder.Property(p => p.UnitId)
             .IsRequired();
 

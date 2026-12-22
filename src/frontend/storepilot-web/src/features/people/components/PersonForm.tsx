@@ -7,7 +7,6 @@ export interface PersonFormValues {
   address: string
   notes: string
   isCustomer: boolean
-  isSupplier: boolean
 }
 
 interface PersonFormProps {
@@ -110,20 +109,6 @@ function PersonForm({
             }
           />
           عميل
-        </label>
-
-        <label>
-          <input
-            type="checkbox"
-            checked={values.isSupplier}
-            onChange={(event) =>
-              setValues({
-                ...values,
-                isSupplier: event.target.checked,
-              })
-            }
-          />
-          مورد
         </label>
       </fieldset>
 

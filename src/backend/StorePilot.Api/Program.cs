@@ -100,6 +100,37 @@ try
 
     app.MapControllers();
 
+    var indexPath = Path.Combine(
+        app.Environment.WebRootPath ?? "wwwroot",
+        "index.html");
+
+    if (File.Exists(indexPath))
+    {
+        app.MapFallback(async context =>
+        {
+            if (context.Request.Method != HttpMethods.Get &&
+                context.Request.Method != HttpMethods.Head)
+            {
+                context.Response.StatusCode =
+                    StatusCodes.Status404NotFound;
+
+                return;
+            }
+
+            if (context.Request.Path.StartsWithSegments("/api"))
+            {
+                context.Response.StatusCode =
+                    StatusCodes.Status404NotFound;
+
+                return;
+            }
+
+            context.Response.ContentType = "text/html";
+
+            await context.Response.SendFileAsync(indexPath);
+        });
+    }
+
     await app.RunAsync();
 }
 catch (Exception ex)
