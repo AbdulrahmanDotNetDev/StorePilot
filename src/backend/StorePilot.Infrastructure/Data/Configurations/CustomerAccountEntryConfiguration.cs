@@ -47,8 +47,8 @@ internal sealed class CustomerAccountEntryConfiguration
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.SaleInvoice)
-            .WithMany()
-            .HasForeignKey(x => x.SaleInvoiceId)
+            .WithOne(x => x.AccountEntry)
+            .HasForeignKey<CustomerAccountEntry>(x => x.SaleInvoiceId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.CustomerReceipt)

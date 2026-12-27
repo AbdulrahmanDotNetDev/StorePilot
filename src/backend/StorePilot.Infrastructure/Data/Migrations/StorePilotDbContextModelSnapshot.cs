@@ -37,6 +37,109 @@ namespace StorePilot.Infrastructure.Data.Migrations
                     b.ToTable("Customers", (string)null);
                 });
 
+            modelBuilder.Entity("StorePilot.Domain.Entities.CustomerAccountEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("CreditAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("CustomerReceiptId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("DebitAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(250)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("EntryDateUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("EntryType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("SaleInvoiceId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("SaleReturnId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_CustomerAccountEntries_OpeningBalance")
+                        .HasFilter("\"EntryType\" = 1");
+
+                    b.HasIndex("CustomerReceiptId")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_CustomerAccountEntries_Receipt")
+                        .HasFilter("\"CustomerReceiptId\" IS NOT NULL");
+
+                    b.HasIndex("EntryDateUtc");
+
+                    b.HasIndex("SaleInvoiceId")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_CustomerAccountEntries_SaleInvoice")
+                        .HasFilter("\"SaleInvoiceId\" IS NOT NULL");
+
+                    b.HasIndex("SaleReturnId")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_CustomerAccountEntries_SaleReturn")
+                        .HasFilter("\"SaleReturnId\" IS NOT NULL");
+
+                    b.ToTable("CustomerAccountEntries", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CustomerAccountEntries_Amounts", "(\r\n    \"DebitAmount\" > 0 AND \"CreditAmount\" = 0\r\n)\r\nOR\r\n(\r\n    \"CreditAmount\" > 0 AND \"DebitAmount\" = 0\r\n)");
+                        });
+                });
+
+            modelBuilder.Entity("StorePilot.Domain.Entities.CustomerReceipt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ReceiptDateUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("ReceiptDateUtc");
+
+                    b.ToTable("CustomerReceipts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CustomerReceipts_Amount", "\"Amount\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("StorePilot.Domain.Entities.Person", b =>
                 {
                     b.Property<int>("Id")
@@ -148,6 +251,208 @@ namespace StorePilot.Infrastructure.Data.Migrations
                     b.ToTable("Groups", (string)null);
                 });
 
+            modelBuilder.Entity("StorePilot.Domain.Entities.SaleInvoice", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("InvoiceDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("InvoiceNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("PostedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SaleType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1);
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("InvoiceDate");
+
+                    b.HasIndex("InvoiceNumber")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_SaleInvoices_InvoiceNumber")
+                        .HasFilter("\"InvoiceNumber\" IS NOT NULL");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("SaleInvoices", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SaleInvoices_TotalAmount", "\"TotalAmount\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("StorePilot.Domain.Entities.SaleInvoiceItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("LineTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ProductNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SaleInvoiceId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("UnitNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("SaleInvoiceId");
+
+                    b.ToTable("SaleInvoiceItems", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SaleInvoiceItems_LineTotal", "\"LineTotal\" > 0");
+
+                            t.HasCheckConstraint("CK_SaleInvoiceItems_Quantity", "\"Quantity\" > 0");
+
+                            t.HasCheckConstraint("CK_SaleInvoiceItems_UnitPrice", "\"UnitPrice\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("StorePilot.Domain.Entities.SaleReturn", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<decimal>("DebtAppliedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(250)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("RefundAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ReturnDateUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SaleInvoiceId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReturnDateUtc");
+
+                    b.HasIndex("SaleInvoiceId");
+
+                    b.ToTable("SaleReturns", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SaleReturns_AmountsMatch", "\"TotalAmount\" = \"DebtAppliedAmount\" + \"RefundAmount\"");
+
+                            t.HasCheckConstraint("CK_SaleReturns_DebtAppliedAmount", "\"DebtAppliedAmount\" >= 0");
+
+                            t.HasCheckConstraint("CK_SaleReturns_RefundAmount", "\"RefundAmount\" >= 0");
+
+                            t.HasCheckConstraint("CK_SaleReturns_TotalAmount", "\"TotalAmount\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("StorePilot.Domain.Entities.SaleReturnItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("LineTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SaleInvoiceItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SaleReturnId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("UnitPriceSnapshot")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SaleInvoiceItemId");
+
+                    b.HasIndex("SaleReturnId", "SaleInvoiceItemId")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_SaleReturnItems_Return_InvoiceItem");
+
+                    b.ToTable("SaleReturnItems", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SaleReturnItems_LineTotal", "\"LineTotal\" > 0");
+
+                            t.HasCheckConstraint("CK_SaleReturnItems_Quantity", "\"Quantity\" > 0");
+
+                            t.HasCheckConstraint("CK_SaleReturnItems_UnitPrice", "\"UnitPriceSnapshot\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("StorePilot.Domain.Entities.Unit", b =>
                 {
                     b.Property<int>("Id")
@@ -179,6 +484,49 @@ namespace StorePilot.Infrastructure.Data.Migrations
                     b.Navigation("Person");
                 });
 
+            modelBuilder.Entity("StorePilot.Domain.Entities.CustomerAccountEntry", b =>
+                {
+                    b.HasOne("StorePilot.Domain.Entities.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("StorePilot.Domain.Entities.CustomerReceipt", "CustomerReceipt")
+                        .WithOne("AccountEntry")
+                        .HasForeignKey("StorePilot.Domain.Entities.CustomerAccountEntry", "CustomerReceiptId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("StorePilot.Domain.Entities.SaleInvoice", "SaleInvoice")
+                        .WithOne("AccountEntry")
+                        .HasForeignKey("StorePilot.Domain.Entities.CustomerAccountEntry", "SaleInvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("StorePilot.Domain.Entities.SaleReturn", "SaleReturn")
+                        .WithOne("AccountEntry")
+                        .HasForeignKey("StorePilot.Domain.Entities.CustomerAccountEntry", "SaleReturnId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("CustomerReceipt");
+
+                    b.Navigation("SaleInvoice");
+
+                    b.Navigation("SaleReturn");
+                });
+
+            modelBuilder.Entity("StorePilot.Domain.Entities.CustomerReceipt", b =>
+                {
+                    b.HasOne("StorePilot.Domain.Entities.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+                });
+
             modelBuilder.Entity("StorePilot.Domain.Entities.Product", b =>
                 {
                     b.HasOne("StorePilot.Domain.Entities.ProductGroup", "Group")
@@ -198,6 +546,71 @@ namespace StorePilot.Infrastructure.Data.Migrations
                     b.Navigation("Unit");
                 });
 
+            modelBuilder.Entity("StorePilot.Domain.Entities.SaleInvoice", b =>
+                {
+                    b.HasOne("StorePilot.Domain.Entities.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("StorePilot.Domain.Entities.SaleInvoiceItem", b =>
+                {
+                    b.HasOne("StorePilot.Domain.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("StorePilot.Domain.Entities.SaleInvoice", "SaleInvoice")
+                        .WithMany("Items")
+                        .HasForeignKey("SaleInvoiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("SaleInvoice");
+                });
+
+            modelBuilder.Entity("StorePilot.Domain.Entities.SaleReturn", b =>
+                {
+                    b.HasOne("StorePilot.Domain.Entities.SaleInvoice", "SaleInvoice")
+                        .WithMany("Returns")
+                        .HasForeignKey("SaleInvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SaleInvoice");
+                });
+
+            modelBuilder.Entity("StorePilot.Domain.Entities.SaleReturnItem", b =>
+                {
+                    b.HasOne("StorePilot.Domain.Entities.SaleInvoiceItem", "SaleInvoiceItem")
+                        .WithMany()
+                        .HasForeignKey("SaleInvoiceItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("StorePilot.Domain.Entities.SaleReturn", "SaleReturn")
+                        .WithMany("Items")
+                        .HasForeignKey("SaleReturnId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SaleInvoiceItem");
+
+                    b.Navigation("SaleReturn");
+                });
+
+            modelBuilder.Entity("StorePilot.Domain.Entities.CustomerReceipt", b =>
+                {
+                    b.Navigation("AccountEntry")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("StorePilot.Domain.Entities.Person", b =>
                 {
                     b.Navigation("Customer");
@@ -206,6 +619,22 @@ namespace StorePilot.Infrastructure.Data.Migrations
             modelBuilder.Entity("StorePilot.Domain.Entities.ProductGroup", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("StorePilot.Domain.Entities.SaleInvoice", b =>
+                {
+                    b.Navigation("AccountEntry");
+
+                    b.Navigation("Items");
+
+                    b.Navigation("Returns");
+                });
+
+            modelBuilder.Entity("StorePilot.Domain.Entities.SaleReturn", b =>
+                {
+                    b.Navigation("AccountEntry");
+
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("StorePilot.Domain.Entities.Unit", b =>
