@@ -19,9 +19,12 @@ public sealed class CustomerAccountEntry
 
     public string? Description { get; set; }
 
+    public int? SaleInvoiceId { get; set; }
     public SaleInvoice? SaleInvoice { get; set; }
 
+    public int? CustomerReceiptId { get; set; }
     public CustomerReceipt? CustomerReceipt { get; set; }
 
+    public int? SaleReturnId { get; set; }
     public SaleReturn? SaleReturn { get; set; }
 }

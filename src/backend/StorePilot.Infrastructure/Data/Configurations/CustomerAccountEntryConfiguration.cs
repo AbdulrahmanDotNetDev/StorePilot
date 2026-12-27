@@ -46,6 +46,23 @@ internal sealed class CustomerAccountEntryConfiguration
             .HasForeignKey(x => x.CustomerId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne(x => x.SaleInvoice)
+            .WithMany()
+            .HasForeignKey(x => x.SaleInvoiceId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.CustomerReceipt)
+            .WithOne(x => x.AccountEntry)
+            .HasForeignKey<CustomerAccountEntry>(
+                x => x.CustomerReceiptId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.SaleReturn)
+            .WithOne(x => x.AccountEntry)
+            .HasForeignKey<CustomerAccountEntry>(
+                x => x.SaleReturnId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasIndex(x => x.CustomerId);
         builder.HasIndex(x => x.EntryDateUtc);
 
@@ -53,5 +70,20 @@ internal sealed class CustomerAccountEntryConfiguration
             .IsUnique()
             .HasFilter("\"EntryType\" = 1")
             .HasDatabaseName("UQ_CustomerAccountEntries_OpeningBalance");
+
+        builder.HasIndex(x => x.SaleInvoiceId)
+            .IsUnique()
+            .HasFilter("\"SaleInvoiceId\" IS NOT NULL")
+            .HasDatabaseName("UQ_CustomerAccountEntries_SaleInvoice");
+
+        builder.HasIndex(x => x.CustomerReceiptId)
+            .IsUnique()
+            .HasFilter("\"CustomerReceiptId\" IS NOT NULL")
+            .HasDatabaseName("UQ_CustomerAccountEntries_Receipt");
+
+        builder.HasIndex(x => x.SaleReturnId)
+            .IsUnique()
+            .HasFilter("\"SaleReturnId\" IS NOT NULL")
+            .HasDatabaseName("UQ_CustomerAccountEntries_SaleReturn");
     }
 }

@@ -48,22 +48,9 @@ internal sealed class SaleReturnConfiguration : IEntityTypeConfiguration<SaleRet
             .IsRequired()
             .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
-        builder.Property(x => x.CustomerAccountEntryId)
-            .IsRequired();
-
-        builder.HasIndex(x => x.CustomerAccountEntryId)
-            .IsUnique()
-            .HasFilter("\"CustomerAccountEntryId\" IS NOT NULL")
-            .HasDatabaseName("UQ_SaleReturns_CustomerAccountEntries");
-
         builder.HasOne(x => x.SaleInvoice)
             .WithMany(x => x.Returns)
             .HasForeignKey(x => x.SaleInvoiceId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.AccountEntry)
-            .WithOne()
-            .HasForeignKey<SaleReturn>(x => x.CustomerAccountEntryId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(x => x.SaleInvoiceId);

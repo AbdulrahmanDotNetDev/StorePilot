@@ -22,6 +22,5 @@ public sealed class SaleReturn
     public ICollection<SaleReturnItem> Items { get; set; }
         = new List<SaleReturnItem>();
 
-    public int CustomerAccountEntryId { get; set; }
-    public CustomerAccountEntry AccountEntry { get; set; } = null!;
+    public CustomerAccountEntry? AccountEntry { get; set; }
 }

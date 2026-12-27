@@ -33,6 +33,5 @@ public sealed class SaleInvoice
     public ICollection<SaleReturn> Returns { get; set; }
         = new List<SaleReturn>();
 
-    public int? CustomerAccountEntryId { get; set; }
     public CustomerAccountEntry? AccountEntry { get; set; }
 }

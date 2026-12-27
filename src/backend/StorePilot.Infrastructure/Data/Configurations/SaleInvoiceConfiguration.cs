@@ -26,11 +26,6 @@ internal sealed class SaleInvoiceConfiguration : IEntityTypeConfiguration<SaleIn
             .HasFilter("\"InvoiceNumber\" IS NOT NULL")
             .HasDatabaseName("UQ_SaleInvoices_InvoiceNumber");
 
-        builder.HasIndex(x => x.CustomerAccountEntryId)
-            .IsUnique()
-            .HasFilter("\"CustomerAccountEntryId\" IS NULL")
-            .HasDatabaseName("UQ_SaleInvoices_CustomerAccountEntries");
-
         builder.Property(x => x.InvoiceDate)
             .IsRequired();
 
@@ -51,17 +46,9 @@ internal sealed class SaleInvoiceConfiguration : IEntityTypeConfiguration<SaleIn
             .IsRequired()
             .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
-        builder.Property(x => x.CustomerAccountEntryId)
-            .IsRequired(false);
-
         builder.HasOne(x => x.Customer)
             .WithMany()
             .HasForeignKey(x => x.CustomerId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.AccountEntry)
-            .WithOne()
-            .HasForeignKey<SaleInvoice>(x => x.CustomerAccountEntryId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(x => x.CustomerId);

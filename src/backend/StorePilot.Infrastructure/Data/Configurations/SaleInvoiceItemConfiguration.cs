@@ -45,7 +45,7 @@ internal sealed class SaleInvoiceItemConfiguration : IEntityTypeConfiguration<Sa
         builder.HasOne(x => x.SaleInvoice)
             .WithMany(x => x.Items)
             .HasForeignKey(x => x.SaleInvoiceId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasOne(x => x.Product)
             .WithMany()

@@ -15,6 +15,5 @@ public sealed class CustomerReceipt
 
     public DateTime CreatedAtUtc { get; set; }
 
-    public int CustomerAccountEntryId { get; set; }
     public CustomerAccountEntry AccountEntry { get; set; } = null!;
 }

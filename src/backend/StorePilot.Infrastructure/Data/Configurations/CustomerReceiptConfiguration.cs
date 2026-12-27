@@ -30,25 +30,12 @@ internal sealed class CustomerReceiptConfiguration : IEntityTypeConfiguration<Cu
             .IsRequired()
             .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
-        builder.Property(x => x.CustomerAccountEntryId)
-            .IsRequired();
-
         builder.HasOne(x => x.Customer)
             .WithMany()
             .HasForeignKey(x => x.CustomerId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.AccountEntry)
-            .WithOne()
-            .HasForeignKey<CustomerReceipt>(x => x.CustomerAccountEntryId)
-            .OnDelete(DeleteBehavior.Restrict);
-
         builder.HasIndex(x => x.CustomerId);
         builder.HasIndex(x => x.ReceiptDateUtc);
-
-        builder.HasIndex(x => x.CustomerAccountEntryId)
-            .IsUnique()
-            .HasFilter("\"CustomerAccountEntryId\" IS NOT NULL")
-            .HasDatabaseName("UQ_CustomerReceipts_CustomerAccountEntries");
     }
 }
