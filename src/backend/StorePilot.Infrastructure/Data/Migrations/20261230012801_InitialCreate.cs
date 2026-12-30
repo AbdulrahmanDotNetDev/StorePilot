@@ -6,11 +6,104 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace StorePilot.Infrastructure.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class AddSalesAndCustomerAccounts : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateTable(
+                name: "Groups",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    Name = table.Column<string>(type: "TEXT", maxLength: 20, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Groups", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "People",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    Name = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    Phone = table.Column<string>(type: "TEXT", maxLength: 20, nullable: true),
+                    Address = table.Column<string>(type: "TEXT", maxLength: 250, nullable: true),
+                    CreatedAtUtc = table.Column<DateTime>(type: "TEXT", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
+                    Notes = table.Column<string>(type: "TEXT", maxLength: 500, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_People", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Units",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    Name = table.Column<string>(type: "TEXT", maxLength: 20, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Units", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Customers",
+                columns: table => new
+                {
+                    PersonId = table.Column<int>(type: "INTEGER", nullable: false),
+                    CreatedAtUtc = table.Column<DateTime>(type: "TEXT", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
+                    IsActive = table.Column<bool>(type: "INTEGER", nullable: false, defaultValue: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Customers", x => x.PersonId);
+                    table.ForeignKey(
+                        name: "FK_Customers_People_PersonId",
+                        column: x => x.PersonId,
+                        principalTable: "People",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Products",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    Name = table.Column<string>(type: "TEXT", maxLength: 50, nullable: false),
+                    SalePrice = table.Column<decimal>(type: "TEXT", precision: 18, scale: 2, nullable: false, defaultValue: 0m),
+                    UnitId = table.Column<int>(type: "INTEGER", nullable: false),
+                    GroupId = table.Column<int>(type: "INTEGER", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
+                    IsActive = table.Column<bool>(type: "INTEGER", nullable: false, defaultValue: true),
+                    Notes = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Products", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Products_Groups_GroupId",
+                        column: x => x.GroupId,
+                        principalTable: "Groups",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Products_Units_UnitId",
+                        column: x => x.UnitId,
+                        principalTable: "Units",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
             migrationBuilder.CreateTable(
                 name: "CustomerReceipts",
                 columns: table => new
@@ -26,7 +119,6 @@ namespace StorePilot.Infrastructure.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_CustomerReceipts", x => x.Id);
-                    table.CheckConstraint("CK_CustomerReceipts_Amount", "\"Amount\" > 0");
                     table.ForeignKey(
                         name: "FK_CustomerReceipts_Customers_CustomerId",
                         column: x => x.CustomerId,
@@ -54,7 +146,6 @@ namespace StorePilot.Infrastructure.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_SaleInvoices", x => x.Id);
-                    table.CheckConstraint("CK_SaleInvoices_TotalAmount", "\"TotalAmount\" > 0");
                     table.ForeignKey(
                         name: "FK_SaleInvoices_Customers_CustomerId",
                         column: x => x.CustomerId,
@@ -80,9 +171,6 @@ namespace StorePilot.Infrastructure.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_SaleInvoiceItems", x => x.Id);
-                    table.CheckConstraint("CK_SaleInvoiceItems_LineTotal", "\"LineTotal\" > 0");
-                    table.CheckConstraint("CK_SaleInvoiceItems_Quantity", "\"Quantity\" > 0");
-                    table.CheckConstraint("CK_SaleInvoiceItems_UnitPrice", "\"UnitPrice\" > 0");
                     table.ForeignKey(
                         name: "FK_SaleInvoiceItems_Products_ProductId",
                         column: x => x.ProductId,
@@ -114,10 +202,6 @@ namespace StorePilot.Infrastructure.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_SaleReturns", x => x.Id);
-                    table.CheckConstraint("CK_SaleReturns_AmountsMatch", "\"TotalAmount\" = \"DebtAppliedAmount\" + \"RefundAmount\"");
-                    table.CheckConstraint("CK_SaleReturns_DebtAppliedAmount", "\"DebtAppliedAmount\" >= 0");
-                    table.CheckConstraint("CK_SaleReturns_RefundAmount", "\"RefundAmount\" >= 0");
-                    table.CheckConstraint("CK_SaleReturns_TotalAmount", "\"TotalAmount\" > 0");
                     table.ForeignKey(
                         name: "FK_SaleReturns_SaleInvoices_SaleInvoiceId",
                         column: x => x.SaleInvoiceId,
@@ -145,7 +229,6 @@ namespace StorePilot.Infrastructure.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_CustomerAccountEntries", x => x.Id);
-                    table.CheckConstraint("CK_CustomerAccountEntries_Amounts", "(\r\n    \"DebitAmount\" > 0 AND \"CreditAmount\" = 0\r\n)\r\nOR\r\n(\r\n    \"CreditAmount\" > 0 AND \"DebitAmount\" = 0\r\n)");
                     table.ForeignKey(
                         name: "FK_CustomerAccountEntries_CustomerReceipts_CustomerReceiptId",
                         column: x => x.CustomerReceiptId,
@@ -187,9 +270,6 @@ namespace StorePilot.Infrastructure.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_SaleReturnItems", x => x.Id);
-                    table.CheckConstraint("CK_SaleReturnItems_LineTotal", "\"LineTotal\" > 0");
-                    table.CheckConstraint("CK_SaleReturnItems_Quantity", "\"Quantity\" > 0");
-                    table.CheckConstraint("CK_SaleReturnItems_UnitPrice", "\"UnitPriceSnapshot\" > 0");
                     table.ForeignKey(
                         name: "FK_SaleReturnItems_SaleInvoiceItems_SaleInvoiceItemId",
                         column: x => x.SaleInvoiceItemId,
@@ -248,6 +328,40 @@ namespace StorePilot.Infrastructure.Data.Migrations
                 column: "ReceiptDateUtc");
 
             migrationBuilder.CreateIndex(
+                name: "UQ_Groups_Name",
+                table: "Groups",
+                column: "Name",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "UQ_People_Name",
+                table: "People",
+                column: "Name",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "UQ_People_Phone",
+                table: "People",
+                column: "Phone",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Products_GroupId",
+                table: "Products",
+                column: "GroupId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Products_UnitId",
+                table: "Products",
+                column: "UnitId");
+
+            migrationBuilder.CreateIndex(
+                name: "UQ_Products_Name",
+                table: "Products",
+                column: "Name",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_SaleInvoiceItems_ProductId",
                 table: "SaleInvoiceItems",
                 column: "ProductId");
@@ -299,6 +413,12 @@ namespace StorePilot.Infrastructure.Data.Migrations
                 name: "IX_SaleReturns_SaleInvoiceId",
                 table: "SaleReturns",
                 column: "SaleInvoiceId");
+
+            migrationBuilder.CreateIndex(
+                name: "UQ_Units_Name",
+                table: "Units",
+                column: "Name",
+                unique: true);
         }
 
         /// <inheritdoc />
@@ -320,7 +440,22 @@ namespace StorePilot.Infrastructure.Data.Migrations
                 name: "SaleReturns");
 
             migrationBuilder.DropTable(
+                name: "Products");
+
+            migrationBuilder.DropTable(
                 name: "SaleInvoices");
+
+            migrationBuilder.DropTable(
+                name: "Groups");
+
+            migrationBuilder.DropTable(
+                name: "Units");
+
+            migrationBuilder.DropTable(
+                name: "Customers");
+
+            migrationBuilder.DropTable(
+                name: "People");
         }
     }
 }

@@ -97,10 +97,7 @@ namespace StorePilot.Infrastructure.Data.Migrations
                         .HasDatabaseName("UQ_CustomerAccountEntries_SaleReturn")
                         .HasFilter("\"SaleReturnId\" IS NOT NULL");
 
-                    b.ToTable("CustomerAccountEntries", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_CustomerAccountEntries_Amounts", "(\r\n    \"DebitAmount\" > 0 AND \"CreditAmount\" = 0\r\n)\r\nOR\r\n(\r\n    \"CreditAmount\" > 0 AND \"DebitAmount\" = 0\r\n)");
-                        });
+                    b.ToTable("CustomerAccountEntries", (string)null);
                 });
 
             modelBuilder.Entity("StorePilot.Domain.Entities.CustomerReceipt", b =>
@@ -134,10 +131,7 @@ namespace StorePilot.Infrastructure.Data.Migrations
 
                     b.HasIndex("ReceiptDateUtc");
 
-                    b.ToTable("CustomerReceipts", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_CustomerReceipts_Amount", "\"Amount\" > 0");
-                        });
+                    b.ToTable("CustomerReceipts", (string)null);
                 });
 
             modelBuilder.Entity("StorePilot.Domain.Entities.Person", b =>
@@ -304,10 +298,7 @@ namespace StorePilot.Infrastructure.Data.Migrations
 
                     b.HasIndex("Status");
 
-                    b.ToTable("SaleInvoices", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_SaleInvoices_TotalAmount", "\"TotalAmount\" > 0");
-                        });
+                    b.ToTable("SaleInvoices", (string)null);
                 });
 
             modelBuilder.Entity("StorePilot.Domain.Entities.SaleInvoiceItem", b =>
@@ -350,14 +341,7 @@ namespace StorePilot.Infrastructure.Data.Migrations
 
                     b.HasIndex("SaleInvoiceId");
 
-                    b.ToTable("SaleInvoiceItems", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_SaleInvoiceItems_LineTotal", "\"LineTotal\" > 0");
-
-                            t.HasCheckConstraint("CK_SaleInvoiceItems_Quantity", "\"Quantity\" > 0");
-
-                            t.HasCheckConstraint("CK_SaleInvoiceItems_UnitPrice", "\"UnitPrice\" > 0");
-                        });
+                    b.ToTable("SaleInvoiceItems", (string)null);
                 });
 
             modelBuilder.Entity("StorePilot.Domain.Entities.SaleReturn", b =>
@@ -399,16 +383,7 @@ namespace StorePilot.Infrastructure.Data.Migrations
 
                     b.HasIndex("SaleInvoiceId");
 
-                    b.ToTable("SaleReturns", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_SaleReturns_AmountsMatch", "\"TotalAmount\" = \"DebtAppliedAmount\" + \"RefundAmount\"");
-
-                            t.HasCheckConstraint("CK_SaleReturns_DebtAppliedAmount", "\"DebtAppliedAmount\" >= 0");
-
-                            t.HasCheckConstraint("CK_SaleReturns_RefundAmount", "\"RefundAmount\" >= 0");
-
-                            t.HasCheckConstraint("CK_SaleReturns_TotalAmount", "\"TotalAmount\" > 0");
-                        });
+                    b.ToTable("SaleReturns", (string)null);
                 });
 
             modelBuilder.Entity("StorePilot.Domain.Entities.SaleReturnItem", b =>
@@ -443,14 +418,7 @@ namespace StorePilot.Infrastructure.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("UQ_SaleReturnItems_Return_InvoiceItem");
 
-                    b.ToTable("SaleReturnItems", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_SaleReturnItems_LineTotal", "\"LineTotal\" > 0");
-
-                            t.HasCheckConstraint("CK_SaleReturnItems_Quantity", "\"Quantity\" > 0");
-
-                            t.HasCheckConstraint("CK_SaleReturnItems_UnitPrice", "\"UnitPriceSnapshot\" > 0");
-                        });
+                    b.ToTable("SaleReturnItems", (string)null);
                 });
 
             modelBuilder.Entity("StorePilot.Domain.Entities.Unit", b =>
