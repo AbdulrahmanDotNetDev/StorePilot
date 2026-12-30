@@ -8,20 +8,7 @@ internal sealed class SaleInvoiceItemConfiguration : IEntityTypeConfiguration<Sa
 {
     public void Configure(EntityTypeBuilder<SaleInvoiceItem> builder)
     {
-        builder.ToTable("SaleInvoiceItems", table =>
-        {
-            table.HasCheckConstraint(
-                "CK_SaleInvoiceItems_Quantity",
-                "\"Quantity\" > 0");
-
-            table.HasCheckConstraint(
-                "CK_SaleInvoiceItems_UnitPrice",
-                "\"UnitPrice\" > 0");
-
-            table.HasCheckConstraint(
-                "CK_SaleInvoiceItems_LineTotal",
-                "\"LineTotal\" > 0");
-        });
+        builder.ToTable("SaleInvoiceItems");
 
         builder.HasKey(x => x.Id);
 

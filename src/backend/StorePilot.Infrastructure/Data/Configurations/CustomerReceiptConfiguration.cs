@@ -8,12 +8,7 @@ internal sealed class CustomerReceiptConfiguration : IEntityTypeConfiguration<Cu
 {
     public void Configure(EntityTypeBuilder<CustomerReceipt> builder)
     {
-        builder.ToTable("CustomerReceipts", table =>
-        {
-            table.HasCheckConstraint(
-                "CK_CustomerReceipts_Amount",
-                "\"Amount\" > 0");
-        });
+        builder.ToTable("CustomerReceipts");
 
         builder.HasKey(x => x.Id);
 

@@ -9,12 +9,7 @@ internal sealed class SaleInvoiceConfiguration : IEntityTypeConfiguration<SaleIn
 {
     public void Configure(EntityTypeBuilder<SaleInvoice> builder)
     {
-        builder.ToTable("SaleInvoices", table =>
-        {
-            table.HasCheckConstraint(
-                "CK_SaleInvoices_TotalAmount",
-                "\"TotalAmount\" > 0");
-        });
+        builder.ToTable("SaleInvoices");
 
         builder.HasKey(x => x.Id);
 

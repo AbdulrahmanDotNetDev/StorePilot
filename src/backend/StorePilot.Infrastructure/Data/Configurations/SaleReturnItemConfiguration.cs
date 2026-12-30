@@ -8,20 +8,7 @@ internal sealed class SaleReturnItemConfiguration : IEntityTypeConfiguration<Sal
 {
     public void Configure(EntityTypeBuilder<SaleReturnItem> builder)
     {
-        builder.ToTable("SaleReturnItems", table =>
-        {
-            table.HasCheckConstraint(
-                "CK_SaleReturnItems_Quantity",
-                "\"Quantity\" > 0");
-
-            table.HasCheckConstraint(
-                "CK_SaleReturnItems_UnitPrice",
-                "\"UnitPriceSnapshot\" > 0");
-
-            table.HasCheckConstraint(
-                "CK_SaleReturnItems_LineTotal",
-                "\"LineTotal\" > 0");
-        });
+        builder.ToTable("SaleReturnItems");
 
         builder.HasKey(x => x.Id);
 

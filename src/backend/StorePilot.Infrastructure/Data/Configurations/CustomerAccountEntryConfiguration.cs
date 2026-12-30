@@ -9,20 +9,7 @@ internal sealed class CustomerAccountEntryConfiguration
 {
     public void Configure(EntityTypeBuilder<CustomerAccountEntry> builder)
     {
-        builder.ToTable("CustomerAccountEntries", table =>
-        {
-            table.HasCheckConstraint(
-                "CK_CustomerAccountEntries_Amounts",
-                """
-                (
-                    "DebitAmount" > 0 AND "CreditAmount" = 0
-                )
-                OR
-                (
-                    "CreditAmount" > 0 AND "DebitAmount" = 0
-                )
-                """);
-        });
+        builder.ToTable("CustomerAccountEntries");
 
         builder.HasKey(x => x.Id);
 

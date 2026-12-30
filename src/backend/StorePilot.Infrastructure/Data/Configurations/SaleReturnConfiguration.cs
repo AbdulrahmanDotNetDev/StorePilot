@@ -8,24 +8,7 @@ internal sealed class SaleReturnConfiguration : IEntityTypeConfiguration<SaleRet
 {
     public void Configure(EntityTypeBuilder<SaleReturn> builder)
     {
-        builder.ToTable("SaleReturns", table =>
-        {
-            table.HasCheckConstraint(
-                "CK_SaleReturns_TotalAmount",
-                "\"TotalAmount\" > 0");
-
-            table.HasCheckConstraint(
-                "CK_SaleReturns_DebtAppliedAmount",
-                "\"DebtAppliedAmount\" >= 0");
-
-            table.HasCheckConstraint(
-                "CK_SaleReturns_RefundAmount",
-                "\"RefundAmount\" >= 0");
-
-            table.HasCheckConstraint(
-                "CK_SaleReturns_AmountsMatch",
-                "\"TotalAmount\" = \"DebtAppliedAmount\" + \"RefundAmount\"");
-        });
+        builder.ToTable("SaleReturns");
 
         builder.HasKey(x => x.Id);
 
